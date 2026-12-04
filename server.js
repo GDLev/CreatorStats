@@ -313,6 +313,13 @@ li .s{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .vbar i{display:block;height:100%;border-radius:inherit;background:var(--c)}
 .vd{min-width:72px;text-align:right;font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:-.01em;flex:none}
 .tag{text-transform:uppercase;font-size:10px;letter-spacing:.06em;font-weight:700;color:var(--k)}
+.nf{margin-top:36px;padding:28px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--card) 88%,transparent)}
+.nf-ico{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:color-mix(in srgb,var(--ink) 6%,var(--card));color:var(--mute)}
+.nf-ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.nf h2{margin:16px 0 6px;font-size:22px;letter-spacing:-.02em;overflow-wrap:anywhere}
+.nf p{margin:0;color:var(--mute);max-width:60ch}
+.nf-cf{margin-top:18px;padding:9px 16px;font-size:14px;background:transparent;color:var(--ink);border:1px solid var(--line)}
+.nf-cf:hover{border-color:color-mix(in srgb,var(--ink) 35%,var(--line))}
 `;
 
 // Interactive background: drifting stars, hearts, sparkles, download arrows, gems and pluses in the two platform colours.
@@ -608,6 +615,21 @@ ${p.page ? `<a class="pl" href="${esc(p.pageQ || p.page)}" title="Version stats"
 ${items ? `<div class="lw"><div class="list" tabindex="0" aria-label="Top ${label} projects"><ol>${items}</ol>${d.count > TOP_N ? `<p class="more">${d.top.length} of ${d.count} projects</p>` : ""}</div><div class="sb" aria-hidden="true"><i></i></div></div>` : `<p class="empty">No projects yet.</p>`}</section>`;
 }
 
+// Profile page when nobody has that name on Modrinth or CurseForge. The search above keeps the name, selected,
+// so typing replaces it; the button opens the CurseForge field for creators who use another name there.
+const SEARCH_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>`;
+function notFound(name, cf) {
+  const other = cf && cf.toLowerCase() !== name.toLowerCase();
+  return `<section class="nf" aria-live="polite"><span class="nf-ico">${SEARCH_ICON}</span>
+<h2>Can't find ${esc(name)}</h2>
+<p>${other ? `Nobody is called ${esc(name)} on Modrinth or ${esc(cf)} on CurseForge.` : "Nobody has this name on Modrinth or CurseForge."} Check the spelling and try again.</p>
+${other ? "" : `<button type="button" class="nf-cf">Use a different name on CurseForge</button>`}
+</section>
+<script>(()=>{const f=document.querySelector('form[action="/u"]');if(!f)return;const i=f.elements.name;
+if(matchMedia("(hover:hover)").matches){i.focus();i.select()}
+const b=document.querySelector(".nf-cf");b&&(b.onclick=()=>{const d=f.querySelector("details");d.open=true;f.elements.cf.focus()})})()</script>`;
+}
+
 // Discord/OpenGraph tags: just a title plus the rendered stats card (see og.js) as a large image.
 // With `animated`, the image is a looping animated WebP (page URL ?animated) instead of a PNG.
 // (WebP rather than GIF: Discord shows GIF og:images as a still frame but plays animated WebP.)
@@ -800,6 +822,13 @@ http.createServer(async (req, res) => {
       const origin = `${proto}://${req.headers.host}`;
       // Discord fetches the page first, then the image: start rendering the animation now so it's ready.
       if (url.searchParams.has("animated")) ogImage(name, cf, true, req.headers.host).catch(() => {});
+      // Nobody by that name on either platform (and both answered): a short message instead of empty stats.
+      if (!s.mr.found && !s.cf.found && !s.mr.error && !s.cf.error) return send(404, page({
+        title: `${name} not found · CreatorStats`,
+        og: `<meta property="og:site_name" content="CreatorStats"><meta property="og:title" content="${esc(name)} · CreatorStats"><meta name="robots" content="noindex">`,
+        body: `<h1><a href="/" style="text-decoration:none">CreatorStats</a></h1><p class="sub">Modrinth + CurseForge downloads for a creator.</p>
+${form(name, cf)}${notFound(name, cf)}`,
+      }));
       const avatar = s.mr.avatar;
       return send(200, page({
         title: `${name} · CreatorStats`,
