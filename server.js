@@ -728,7 +728,7 @@ http.createServer(async (req, res) => {
     if (url.pathname === "/docs/api" || url.pathname === "/docs/mcp") {
       const api = url.pathname === "/docs/api";
       return send(200, page({
-        title: `${api ? "JSON API" : "MCP server"} · CreatorStats`,
+        title: `${api ? "JSON API" : "MCP server"} · CreatorStats`, cls: "docs",
         og: `<meta property="og:site_name" content="CreatorStats"><meta property="og:title" content="CreatorStats ${api ? "JSON API" : "MCP server"}"><meta property="og:description" content="${api ? "Free JSON API for Modrinth + CurseForge creator stats." : "Ask Claude or any MCP client about Modrinth + CurseForge downloads."}"><meta name="theme-color" content="#1bd96a">`,
         body: (api ? apiDocs : mcpDocs)(originOf(req)),
       }));

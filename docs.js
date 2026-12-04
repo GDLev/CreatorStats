@@ -54,7 +54,8 @@ code,pre{font-family:var(--mono);font-size:12.5px}
 .dtabs a{padding:6px 14px;border-radius:7px;font-size:14px;font-weight:600;color:var(--mute);text-decoration:none}
 .dtabs a:hover{color:var(--ink)}.dtabs a[aria-current]{background:var(--ink);color:var(--bg)}
 .dtabs a:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
-.doc{max-width:68ch}
+/* The whole docs column (title, tabs, text) is one reading width, centred, so both margins match. */
+.wrap.docs{max-width:700px}
 .doc h2{font-size:20px;letter-spacing:-.015em;margin:36px 0 8px}
 .doc h3{font-size:15px;margin:24px 0 6px;font-family:var(--mono);font-weight:600;overflow-wrap:anywhere}
 .doc p,.doc li{color:color-mix(in srgb,var(--ink) 82%,var(--mute))}
