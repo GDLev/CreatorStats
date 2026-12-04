@@ -20,8 +20,8 @@ function cachedLookup(key, fn) {
     cache.delete(key); cache.set(key, hit);
     return hit.p.then(v => ({ v, t: hit.t, ttl: hit.ttl, hit: true }));
   }
-  const e = { t: Date.now(), ttl: API_TTL, p: null };
-  e.p = fn().then(v => { if (v.transient) e.ttl = ERROR_TTL; return v; });
+  const e = { t: Date.now(), ttl: API_TTL, p: null, v: undefined };
+  e.p = fn().then(v => { if (v.transient) e.ttl = ERROR_TTL; e.v = v; return v; });
   e.p.catch(() => { if (cache.get(key) === e) cache.delete(key); });
   cache.set(key, e);
   while (cache.size > API_MAX) cache.delete(cache.keys().next().value);
@@ -33,6 +33,12 @@ setInterval(() => {
 }, 10 * 60 * 1000).unref();
 
 export const cacheSize = () => cache.size;
+
+// The finished cached answer for a key, or null when there is none (yet). Never waits.
+function peek(key) {
+  const e = cache.get(key);
+  return e && e.v && Date.now() - e.t < e.ttl ? { v: e.v, t: e.t, ttl: e.ttl, hit: true } : null;
+}
 
 // ---------- payloads ----------
 const creatorSide = d => d.found ? {
@@ -67,7 +73,8 @@ const projectSide = p => p.found ? {
 
 export function createApi({ stats, projectPair, recordUser }) {
   // -> { status, body, transient }. status 200 / 404, or 502 when neither platform answered.
-  async function creator(username, cfName) {
+  // record: false for the home-page preview, so half-typed names stay out of users.json.
+  async function creator(username, cfName, { record = true } = {}) {
     const name = String(username || "").trim().slice(0, NAME_MAX);
     const cf = String(cfName || "").trim().slice(0, NAME_MAX) || name;
     if (!name) return { status: 400, body: { error: "username is required" } };
@@ -91,7 +98,7 @@ export function createApi({ stats, projectPair, recordUser }) {
         },
       };
     });
-    if (r.v.s) recordUser(name, cf, r.v.s, "page");
+    if (r.v.s && record) recordUser(name, cf, r.v.s, "page");
     return withCache(r);
   }
 
@@ -124,6 +131,14 @@ export function createApi({ stats, projectPair, recordUser }) {
     return withCache(r);
   }
 
+  // Cached creator answer if there is one, without waiting; otherwise starts the lookup and returns null.
+  function peekCreator(username) {
+    const name = username.toLowerCase(), r = peek(`c:${name}:${name}`);
+    if (r) return withCache(r);
+    creator(username, "", { record: false }).catch(() => {});
+    return null;
+  }
+
   const withCache = r => {
     const expires = r.t + r.ttl;
     return {
@@ -136,7 +151,7 @@ export function createApi({ stats, projectPair, recordUser }) {
   const CORS = {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Accept, Mcp-Protocol-Version, Mcp-Session-Id",
+    "Access-Control-Allow-Headers": "Content-Type, Accept, Mcp-Protocol-Version, Mcp-Session-Id, X-Preview",
     "Access-Control-Expose-Headers": "X-Cache, Age",
   };
   const json = (res, status, body, extra = {}) => {
@@ -165,7 +180,7 @@ export function createApi({ stats, projectPair, recordUser }) {
       return true;
     }
     const seg = p.slice("/api/v1/".length).split("/").map(s => { try { return decodeURIComponent(s); } catch { return s; } });
-    if (seg[0] === "creator" && seg.length === 2) { reply(res, await creator(seg[1], url.searchParams.get("cf"))); return true; }
+    if (seg[0] === "creator" && seg.length === 2) { reply(res, await creator(seg[1], url.searchParams.get("cf"), { record: req.headers["x-preview"] !== "1" })); return true; }
     if (seg[0] === "project" && seg.length === 3) { reply(res, await project(seg[1], seg[2], url.searchParams.get("twin"))); return true; }
     json(res, 404, { error: "Unknown endpoint. See /docs/api." });
     return true;
@@ -266,5 +281,5 @@ export function createApi({ stats, projectPair, recordUser }) {
     return true;
   }
 
-  return { handleApi, handleMcp, TOOLS };
+  return { handleApi, handleMcp, peekCreator, TOOLS };
 }

@@ -8,22 +8,47 @@ export const EXAMPLE_USER = "GDLev";
 export const DOCS_CSS = `
 :root{--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;--code:color-mix(in srgb,var(--ink) 5%,var(--card))}
 code,pre{font-family:var(--mono);font-size:12.5px}
-/* Home: two ways in for developers, one panel split down the middle */
-.dev{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;
-  background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);overflow:hidden}
-.dev a{display:flex;flex-direction:column;gap:4px;padding:16px 18px 18px;text-decoration:none;min-width:0;transition:background-color .15s}
-.dev a+a{border-left:1px solid var(--line)}
-.dev a:hover{background:color-mix(in srgb,var(--ink) 3%,transparent)}
-.dev a:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
-.dev b{font-size:15px;letter-spacing:-.01em}
-.dev span{font-size:13px;color:var(--mute)}
-.dev code{margin-top:8px;display:block;padding:7px 10px;border-radius:7px;background:var(--code);color:var(--ink);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dev code i{font-style:normal;color:var(--mr-ink);transition:color .15s}
-.dev code i.typed{color:var(--ink);text-decoration:underline;text-decoration-color:var(--mr);text-underline-offset:3px;text-decoration-thickness:2px}
-.dev .go{margin-top:auto;padding-top:10px;font-size:13px;font-weight:600;color:var(--ink)}
-.dev a:hover .go{text-decoration:underline}
-@media (max-width:560px){.dev{grid-template-columns:1fr}.dev a+a{border-left:0;border-top:1px solid var(--line)}}
+.wrap.home{max-width:1060px;padding-top:clamp(40px,7vh,80px)}
+/* Home: two tiles under the search, each a live preview of what you get */
+.tiles{margin-top:32px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tile{display:flex;flex-direction:column;gap:14px;min-width:0;padding:20px;border:1px solid var(--line);border-radius:14px;
+  background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.tile header{display:flex;gap:12px;align-items:flex-start}
+.ico{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--code);color:var(--ink)}
+.ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tile h2{margin:0;font-size:17px;line-height:1.3;letter-spacing:-.015em}
+.tile header p{margin:2px 0 0;font-size:13.5px;line-height:1.45;color:var(--mute)}
+.win,.chat{flex:1;min-height:220px;border:1px solid var(--line);border-radius:10px;background:var(--code);transition:opacity .2s}
+.tiles.busy .win,.tiles.busy .chat{opacity:.5}
+.win{display:flex;flex-direction:column;overflow:hidden}
+.bar{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);font:12px/1.4 var(--mono);color:var(--mute);white-space:nowrap}
+.bar .path{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.st{flex:none;padding:1px 7px;border-radius:5px;font-weight:700;font-size:11px}
+.st.ok{background:color-mix(in srgb,var(--mr) 18%,transparent);color:var(--mr-ink)}
+.st.bad{background:color-mix(in srgb,var(--cf) 18%,transparent);color:var(--cf-ink)}
+.win pre{flex:1;margin:0;padding:12px 14px;font-size:12.5px;line-height:1.65;overflow-x:auto;white-space:pre}
+.win .k{color:var(--mute)}.win .s{color:var(--mr-ink)}.win .v{color:var(--ink);font-weight:700}.win .z{color:var(--cf-ink)}
+.chat{display:flex;flex-direction:column;gap:12px;padding:16px}
+.chat p{margin:0;font-size:14px;line-height:1.5}
+.chat .q{align-self:flex-end;max-width:88%;padding:8px 13px;border-radius:14px 14px 4px 14px;background:var(--ink);color:var(--bg)}
+.chat .tool{align-self:flex-start;max-width:100%;padding:4px 9px;border:1px dashed color-mix(in srgb,var(--mute) 45%,transparent);border-radius:7px;
+  font:12px/1.5 var(--mono);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat .tool b{color:var(--ink);font-weight:600}
+.chat .a{max-width:94%}
+.chat .top{margin:8px 0 0;padding:0;border-top:1px solid var(--line)}
+.chat .top li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.chat .top li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat .top li b{font-variant-numeric:tabular-nums;font-weight:600}
+.tile .pre{margin:0}
+.tile .pre pre{padding:9px 72px 9px 12px;white-space:pre;overflow-x:auto;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 96px),transparent calc(100% - 66px));mask-image:linear-gradient(to right,#000 calc(100% - 96px),transparent calc(100% - 66px))}
+.tile .pre pre::-webkit-scrollbar{display:none}
+.tile .pre button{top:50%;transform:translateY(-50%);opacity:1}
+.doclink{align-self:flex-start;font-size:14px;font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;text-decoration-thickness:2px;transition:text-decoration-color .15s}
+.doclink:hover{text-decoration-color:currentColor}
+.doclink:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:3px}
+@media (max-width:720px){.tiles{grid-template-columns:1fr}.win,.chat{min-height:0}}
+@media (max-width:480px){.tile{padding:16px}.win pre{font-size:11.5px;padding:10px 12px}}
 /* Docs */
 .dtabs{display:flex;gap:4px;margin:4px 0 8px;padding:4px;width:max-content;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .dtabs a{padding:6px 14px;border-radius:7px;font-size:14px;font-weight:600;color:var(--mute);text-decoration:none}
@@ -54,17 +79,95 @@ try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement(
 b.textContent="Copied";b.classList.add("done");clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent="Copy";b.classList.remove("done")},1500)})</script>`;
 const pre = text => `<div class="pre"><pre><code>${esc(text)}</code></pre><button type="button">Copy</button></div>`;
 
-// Under the search form on the home page. The API path follows what is typed into the search field.
-export function devPanel(origin) {
-  return `<nav class="dev" aria-label="Developer tools">
-<a href="/docs/api"><b>JSON API</b><span>Fetch any creator's downloads, stars and top projects in one request.</span>
-<code>GET /api/v1/creator/<i data-live>${esc(EXAMPLE_USER)}</i></code><span class="go">API docs</span></a>
-<a href="/docs/mcp"><b>MCP server</b><span>Let Claude or another assistant look up the same stats while you chat.</span>
-<code>${esc(origin)}/mcp</code><span class="go">MCP docs</span></a>
-</nav>
-<script>(()=>{const i=document.querySelector('form input[name="name"]'),o=document.querySelector(".dev [data-live]");if(!i||!o)return;
-const u=()=>{const v=i.value.trim();o.textContent=v?encodeURIComponent(v):${JSON.stringify(EXAMPLE_USER)};o.classList.toggle("typed",!!v)};i.addEventListener("input",u);u()})()</script>`;
+// Renders the two previews. Self-contained: the same source runs on the server (first paint) and in the
+// browser (after typing), via Function.prototype.toString.
+function previewRender() {
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const n = v => Number(v || 0).toLocaleString("en-US");
+  const k = s => `<span class="k">"${s}"</span>`;
+  const str = s => `<span class="s">"${esc(s)}"</span>`;
+  const val = v => v == null || typeof v === "boolean" ? `<span class="z">${v}</span>` : `<span class="v">${v}</span>`;
+  // One platform is opened up to show a project; the other stays on one line.
+  const side = (p, open) => {
+    if (!p || !p.found) return `{ ${k("found")}: ${val(false)} }`;
+    const t = (p.top_projects || [])[0];
+    if (!open || !t) return `{ ${k("downloads")}: ${val(p.downloads)}, … }`;
+    return `{\n    ${k("downloads")}: ${val(p.downloads)},\n    ${k("top_projects")}: [{ ${k("name")}: ${str(t.name)}, … }, …]\n  }`;
+  };
+  function json(d) {
+    const b = d.body || {};
+    if (d.status !== 200) return `{\n  ${k("error")}: ${str(b.error)}\n}`;
+    return `{\n  ${k("username")}: ${str(b.username)},\n  ${k("total_downloads")}: ${val(b.total_downloads)},\n  ${k("total_stars")}: ${val(b.total_stars)},\n  ${k("modrinth")}: ${side(b.modrinth, true)},\n  ${k("curseforge")}: ${side(b.curseforge, !b.modrinth?.found)},\n  ${k("cache")}: { ${k("hit")}: ${val(!!d.hit)}, … }\n}`;
+  }
+  function answer(d, name) {
+    const b = d.body || {}, who = esc(name);
+    if (d.status === 404) return `<p>I couldn't find ${who} on Modrinth or CurseForge. Is the username spelled right?</p>`;
+    if (d.status !== 200) return "<p>Modrinth and CurseForge aren't answering right now. Ask again in a minute.</p>";
+    const on = [b.modrinth?.found && `${n(b.modrinth.downloads)} on Modrinth`, b.curseforge?.found && `${n(b.curseforge.downloads)} on CurseForge`].filter(Boolean);
+    // The same project on both platforms counts once, with both download counts added up.
+    const by = new Map();
+    for (const p of [...(b.modrinth?.top_projects || []), ...(b.curseforge?.top_projects || [])]) {
+      const key = String(p.name).toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+      by.set(key, { name: p.name, downloads: (by.get(key)?.downloads || 0) + (p.downloads || 0) });
+    }
+    const top = [...by.values()].sort((x, y) => y.downloads - x.downloads).slice(0, 3);
+    return `<p>${who} has <b>${n(b.total_downloads)}</b> downloads${on.length > 1 ? `: ${on.join(" and ")}` : ` on ${b.modrinth?.found ? "Modrinth" : "CurseForge"}`}.`
+      + (top.length ? `${top.length > 1 ? " Their biggest projects:" : " Their biggest project:"}</p><ol class="top">${top.map(p => `<li><span>${esc(p.name)}</span><b>${n(p.downloads)}</b></li>`).join("")}</ol>` : "</p>");
+  }
+  const status = d => d.status === 200 ? "200 OK" : String(d.status);
+  return { json, answer, status };
 }
+const R = previewRender();
+
+// Shown until the example creator's real numbers are in the cache.
+const FALLBACK = { status: 200, hit: false, body: {
+  username: EXAMPLE_USER, total_downloads: 117144, total_stars: 117,
+  modrinth: { found: true, downloads: 48768, stars: 86, top_projects: [{ name: "Better MC Screenshots", downloads: 42813 }] },
+  curseforge: { found: true, downloads: 68376, stars: 31, top_projects: [] },
+  // (CurseForge projects appear once the real answer is cached)
+} };
+
+const ICON_API = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/></svg>`;
+const ICON_MCP = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" stroke-width="2.6"/></svg>`;
+
+// Two tiles under the search form on the home page. Typing a username (and pausing) loads that creator's
+// real answer into both previews; the lookup is flagged as a preview so it is not counted in users.json.
+export function devPanel(origin, example) {
+  const d = example || FALLBACK, name = EXAMPLE_USER, path = encodeURIComponent(name);
+  const preJs = JSON.stringify({ d, name }).replace(/</g, "\\u003c");
+  return `<div class="tiles" aria-label="For developers">
+<section class="tile">
+<header><span class="ico">${ICON_API}</span><div><h2>JSON API</h2><p>Any creator's downloads, stars and top projects in one request. No key needed.</p></div></header>
+<div class="win" aria-live="polite"><div class="bar"><span class="path">GET /api/v1/creator/<span data-path>${esc(path)}</span></span><span class="st ${d.status === 200 ? "ok" : "bad"}" data-status>${R.status(d)}</span></div><pre data-json>${R.json(d)}</pre></div>
+${preHtml(`curl ${origin}/api/v1/creator/`, path)}
+<a class="doclink" href="/docs/api">Read the API docs</a>
+</section>
+<section class="tile">
+<header><span class="ico">${ICON_MCP}</span><div><h2>MCP server</h2><p>Ask Claude or another assistant about downloads, and it looks them up here.</p></div></header>
+<div class="chat" aria-live="polite"><p class="q">How many downloads does <span data-name>${esc(name)}</span> have?</p>
+<p class="tool"><b>get_creator_stats</b> <span data-args>${esc(JSON.stringify({ username: name }))}</span></p>
+<div class="a" data-answer>${R.answer(d, name)}</div></div>
+${preHtml(`claude mcp add --transport http creatorstats ${origin}/mcp`)}
+<a class="doclink" href="/docs/mcp">Read the MCP docs</a>
+</section>
+</div>
+<script>(()=>{const R=(${previewRender})(),ex=${preJs},T=document.querySelector(".tiles");if(!T)return;
+const q=s=>T.querySelector(s),i=document.querySelector('form input[name="name"]'),c=document.querySelector('form input[name="cf"]');
+const label=n=>{T.querySelectorAll("[data-path]").forEach(e=>e.textContent=encodeURIComponent(n));q("[data-name]").textContent=n;q("[data-args]").textContent=JSON.stringify({username:n})};
+const show=(d,n)=>{label(n);q("[data-json]").innerHTML=R.json(d);const s=q("[data-status]");s.textContent=R.status(d);s.className="st "+(d.status===200?"ok":"bad");q("[data-answer]").innerHTML=R.answer(d,n)};
+let t,ac;
+const run=()=>{clearTimeout(t);ac&&ac.abort();const v=i.value.trim();
+if(v.length<2){T.classList.remove("busy");return show(ex.d,ex.name)}
+label(v);T.classList.add("busy");
+t=setTimeout(async()=>{const my=ac=new AbortController();const cf=c&&c.value.trim();
+try{const r=await fetch("/api/v1/creator/"+encodeURIComponent(v)+(cf&&cf!==v?"?cf="+encodeURIComponent(cf):""),{headers:{"X-Preview":"1"},signal:my.signal});
+show({status:r.status,body:await r.json(),hit:r.headers.get("X-Cache")==="HIT"},v)}
+catch(e){if(e.name!=="AbortError")show({status:502,body:{error:"Could not reach CreatorStats."}},v)}
+finally{if(ac===my)T.classList.remove("busy")}},600)};
+i&&i.addEventListener("input",run);c&&c.addEventListener("input",run);if(i&&i.value.trim())run()})()</script>${COPY_JS}`;
+}
+// A one-line command with a Copy button; \`live\` is the part that follows the typed username.
+const preHtml = (text, live) => `<div class="pre"><pre><code>${esc(text)}${live != null ? `<span data-path>${esc(live)}</span>` : ""}</code></pre><button type="button">Copy</button></div>`;
 
 const head = (active) => `<h1><a href="/" style="text-decoration:none">CreatorStats</a></h1><p class="sub">Developer docs</p>
 <nav class="dtabs" aria-label="Docs">

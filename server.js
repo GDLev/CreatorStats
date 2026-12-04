@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderCard } from "./og.js";
 import { createApi } from "./api.js";
-import { DOCS_CSS, devPanel, apiDocs, mcpDocs } from "./docs.js";
+import { DOCS_CSS, devPanel, apiDocs, mcpDocs, EXAMPLE_USER } from "./docs.js";
 
 const PORT = process.env.PORT || 3000;
 const CF_API_KEY = process.env.CF_API_KEY || ""; // from console.curseforge.com (put in .env) — enables CurseForge star counts
@@ -489,10 +489,10 @@ const NAV_JS = `(() => {
 // Site icon: rising bars in Modrinth green / CurseForge orange. Served at /icon.svg.
 const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f1d26"/><stop offset="1" stop-color="#121115"/></linearGradient><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ee584"/><stop offset="1" stop-color="#1bb85c"/></linearGradient><linearGradient id="o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a4d"/><stop offset="1" stop-color="#e2502a"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#bg)"/><rect x="104" y="268" width="80" height="140" rx="22" fill="url(#g)" opacity="0.55"/><rect x="216" y="188" width="80" height="220" rx="22" fill="url(#o)"/><rect x="328" y="104" width="80" height="304" rx="22" fill="url(#g)"/></svg>`;
 
-function page({ title, og, body }) {
+function page({ title, og, body, cls = "" }) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="/icon.svg" type="image/svg+xml"><meta name="theme-color" content="#121115">
-<title>${esc(title)}</title>${og || ""}<style>${CSS}${NAV_CSS}${DOCS_CSS}</style></head><body><canvas id="bg" aria-hidden="true"></canvas><div class="wrap">${body}<footer>made with <span class="heart" aria-label="love">❤️</span> by <a href="https://gdlev.dev" target="_blank" rel="noopener">GDLev</a></footer></div><script>${NAV_JS}${BG_JS}${LIST_JS}</script></body></html>`;
+<title>${esc(title)}</title>${og || ""}<style>${CSS}${NAV_CSS}${DOCS_CSS}</style></head><body><canvas id="bg" aria-hidden="true"></canvas><div class="wrap${cls ? " " + cls : ""}">${body}<footer>made with <span class="heart" aria-label="love">❤️</span> by <a href="https://gdlev.dev" target="_blank" rel="noopener">GDLev</a></footer></div><script>${NAV_JS}${BG_JS}${LIST_JS}</script></body></html>`;
 }
 
 function form(mr = "", cf = "") {
@@ -673,7 +673,8 @@ function recordUser(name, cf, s, kind) {
 }
 
 // ---------- JSON API (/api/v1) and MCP server (/mcp), one-hour in-memory cache: see api.js ----------
-const { handleApi, handleMcp } = createApi({ stats, projectPair, recordUser });
+const { handleApi, handleMcp, peekCreator } = createApi({ stats, projectPair, recordUser });
+peekCreator(EXAMPLE_USER); // warm the home-page example
 const originOf = req => `${req.headers["x-forwarded-proto"] || "http"}://${req.headers.host}`;
 
 // ----------- views ----------
@@ -803,9 +804,9 @@ b.textContent="copied!";clearTimeout(b._t);b._t=setTimeout(()=>b.textContent=t,1
 
     if (url.pathname === "/") {
       return send(200, page({
-        title: "CreatorStats",
+        title: "CreatorStats", cls: "home",
         og: `<meta property="og:site_name" content="CreatorStats"><meta property="og:title" content="CreatorStats"><meta property="og:description" content="Modrinth + CurseForge download stats for any creator."><meta name="theme-color" content="#1bd96a">`,
-        body: `<h1>CreatorStats</h1><p class="sub">Enter a username to see Modrinth and CurseForge downloads and top projects.</p>${form()}${devPanel(originOf(req))}`,
+        body: `<h1>CreatorStats</h1><p class="sub">Enter a username to see Modrinth and CurseForge downloads and top projects.</p>${form()}${devPanel(originOf(req), peekCreator(EXAMPLE_USER))}`,
       }));
     }
 
