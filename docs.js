@@ -1,4 +1,4 @@
-// Home-page developer panel and the /docs/api, /docs/mcp pages.
+// Home-page tiles for the API and MCP server, and the /docs/api, /docs/mcp pages.
 import { API_TTL } from "./api.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -9,46 +9,51 @@ export const DOCS_CSS = `
 :root{--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;--code:color-mix(in srgb,var(--ink) 5%,var(--card))}
 code,pre{font-family:var(--mono);font-size:12.5px}
 .wrap.home{max-width:1060px;padding-top:clamp(40px,7vh,80px)}
-/* Home: two tiles under the search, each a live preview of what you get */
+/* Home: two tiles under the search, each showing what you get rather than how it works */
 .tiles{margin-top:32px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.tile{display:flex;flex-direction:column;gap:14px;min-width:0;padding:20px;border:1px solid var(--line);border-radius:14px;
+.tile{display:flex;flex-direction:column;gap:16px;min-width:0;padding:20px;border:1px solid var(--line);border-radius:14px;
   background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .tile header{display:flex;gap:12px;align-items:flex-start}
 .ico{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--code);color:var(--ink)}
 .ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tile h2{margin:0;font-size:17px;line-height:1.3;letter-spacing:-.015em}
 .tile header p{margin:2px 0 0;font-size:13.5px;line-height:1.45;color:var(--mute)}
-.win,.chat{flex:1;min-height:220px;border:1px solid var(--line);border-radius:10px;background:var(--code);transition:opacity .2s}
-.tiles.busy .win,.tiles.busy .chat{opacity:.5}
-.win{display:flex;flex-direction:column;overflow:hidden}
-.bar{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);font:12px/1.4 var(--mono);color:var(--mute);white-space:nowrap}
-.bar .path{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
-.st{flex:none;padding:1px 7px;border-radius:5px;font-weight:700;font-size:11px}
-.st.ok{background:color-mix(in srgb,var(--mr) 18%,transparent);color:var(--mr-ink)}
-.st.bad{background:color-mix(in srgb,var(--cf) 18%,transparent);color:var(--cf-ink)}
-.win pre{flex:1;margin:0;padding:12px 14px;font-size:12.5px;line-height:1.65;overflow-x:auto;white-space:pre}
-.win .k{color:var(--mute)}.win .s{color:var(--mr-ink)}.win .v{color:var(--ink);font-weight:700}.win .z{color:var(--cf-ink)}
+.stage{flex:1;min-height:230px;border:1px solid var(--line);border-radius:10px;background:var(--code);transition:opacity .2s}
+.tiles.busy .stage{opacity:.5}
+/* a stand-in for "your website", with the widget on it */
+.site{display:flex;flex-direction:column;overflow:hidden}
+.site-bar{padding:7px 12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}
+.site-body{flex:1;display:grid;place-items:center;padding:20px}
+.wg{width:min(100%,300px);padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+  box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 6%,transparent),0 8px 24px -12px color-mix(in srgb,var(--ink) 25%,transparent)}
+.wg-who{display:flex;align-items:center;gap:10px}
+.wg-who img,.wg-who .ph{width:34px;height:34px;flex:none;border-radius:9px;background:var(--line);object-fit:cover}
+.wg-who .ph{display:grid;place-items:center;font-weight:700;color:var(--mute)}
+.wg-who b{display:block;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wg-who span{font-size:12px;color:var(--mute)}
+.wg-num{margin:14px 0 10px;font-size:30px;font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.wg-num small{margin-left:6px;font-size:13px;font-weight:500;letter-spacing:0;color:var(--mute)}
+.wg-bar{display:flex;gap:3px;height:8px}
+.wg-bar i{border-radius:99px;min-width:8px}.wg .mr{background:var(--mr)}.wg .cf{background:var(--cf)}
+.wg-leg{display:grid;gap:6px;margin:12px 0 0;padding:0}
+.wg-leg li{display:flex;align-items:center;gap:8px;padding:0;border:0;font-size:13px;color:var(--mute)}
+.wg-leg li i{width:8px;height:8px;border-radius:99px;flex:none}
+.wg-leg li b{margin-left:auto;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.wg-none{margin:0;font-size:14px;color:var(--mute);text-align:center}
+/* chat with an assistant */
 .chat{display:flex;flex-direction:column;gap:12px;padding:16px}
 .chat p{margin:0;font-size:14px;line-height:1.5}
 .chat .q{align-self:flex-end;max-width:88%;padding:8px 13px;border-radius:14px 14px 4px 14px;background:var(--ink);color:var(--bg)}
-.chat .tool{align-self:flex-start;max-width:100%;padding:4px 9px;border:1px dashed color-mix(in srgb,var(--mute) 45%,transparent);border-radius:7px;
-  font:12px/1.5 var(--mono);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chat .tool b{color:var(--ink);font-weight:600}
 .chat .a{max-width:94%}
 .chat .top{margin:8px 0 0;padding:0;border-top:1px solid var(--line)}
 .chat .top li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
 .chat .top li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chat .top li b{font-variant-numeric:tabular-nums;font-weight:600}
-.tile .pre{margin:0}
-.tile .pre pre{padding:9px 72px 9px 12px;white-space:pre;overflow-x:auto;scrollbar-width:none;
-  -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 96px),transparent calc(100% - 66px));mask-image:linear-gradient(to right,#000 calc(100% - 96px),transparent calc(100% - 66px))}
-.tile .pre pre::-webkit-scrollbar{display:none}
-.tile .pre button{top:50%;transform:translateY(-50%);opacity:1}
 .doclink{align-self:flex-start;font-size:14px;font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;text-decoration-thickness:2px;transition:text-decoration-color .15s}
 .doclink:hover{text-decoration-color:currentColor}
 .doclink:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:3px}
-@media (max-width:720px){.tiles{grid-template-columns:1fr}.win,.chat{min-height:0}}
-@media (max-width:480px){.tile{padding:16px}.win pre{font-size:11.5px;padding:10px 12px}}
+@media (max-width:720px){.tiles{grid-template-columns:1fr}.stage{min-height:0}}
+@media (max-width:480px){.tile{padding:16px}.site-body{padding:16px 12px}}
 /* Docs */
 .dtabs{display:flex;gap:4px;margin:4px 0 8px;padding:4px;width:max-content;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .dtabs a{padding:6px 14px;border-radius:7px;font-size:14px;font-weight:600;color:var(--mute);text-decoration:none}
@@ -85,20 +90,19 @@ const pre = text => `<div class="pre"><pre><code>${esc(text)}</code></pre><butto
 function previewRender() {
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const n = v => Number(v || 0).toLocaleString("en-US");
-  const k = s => `<span class="k">"${s}"</span>`;
-  const str = s => `<span class="s">"${esc(s)}"</span>`;
-  const val = v => v == null || typeof v === "boolean" ? `<span class="z">${v}</span>` : `<span class="v">${v}</span>`;
-  // One platform is opened up to show a project; the other stays on one line.
-  const side = (p, open) => {
-    if (!p || !p.found) return `{ ${k("found")}: ${val(false)} }`;
-    const t = (p.top_projects || [])[0];
-    if (!open || !t) return `{ ${k("downloads")}: ${val(p.downloads)}, … }`;
-    return `{\n    ${k("downloads")}: ${val(p.downloads)},\n    ${k("top_projects")}: [{ ${k("name")}: ${str(t.name)}, … }, …]\n  }`;
-  };
-  function json(d) {
-    const b = d.body || {};
-    if (d.status !== 200) return `{\n  ${k("error")}: ${str(b.error)}\n}`;
-    return `{\n  ${k("username")}: ${str(b.username)},\n  ${k("total_downloads")}: ${val(b.total_downloads)},\n  ${k("total_stars")}: ${val(b.total_stars)},\n  ${k("modrinth")}: ${side(b.modrinth, true)},\n  ${k("curseforge")}: ${side(b.curseforge, !b.modrinth?.found)},\n  ${k("cache")}: { ${k("hit")}: ${val(!!d.hit)}, … }\n}`;
+  // The download widget a site could build from one API answer.
+  function widget(d, name) {
+    const b = d.body || {}, who = esc(name);
+    if (d.status === 404) return `<p class="wg-none">Nobody called ${who} on Modrinth or CurseForge.</p>`;
+    if (d.status !== 200) return `<p class="wg-none">Modrinth and CurseForge aren't answering right now.</p>`;
+    const mr = b.modrinth?.found ? b.modrinth.downloads || 0 : 0, cf = b.curseforge?.found ? b.curseforge.downloads || 0 : 0;
+    const total = mr + cf || 1, avatar = b.modrinth?.avatar_url;
+    const rows = [b.modrinth?.found && ["mr", "Modrinth", mr], b.curseforge?.found && ["cf", "CurseForge", cf]].filter(Boolean);
+    return `<div class="wg"><div class="wg-who">${avatar ? `<img src="${esc(avatar)}" alt="">` : `<span class="ph">${esc(String(name).slice(0, 1).toUpperCase())}</span>`}`
+      + `<div><b>${who}</b><span>${rows.length > 1 ? "Modrinth and CurseForge" : rows[0][1]}</span></div></div>`
+      + `<div class="wg-num">${n(b.total_downloads)}<small>downloads</small></div>`
+      + `<div class="wg-bar">${rows.map(r => `<i class="${r[0]}" style="flex:${Math.max(r[2] / total, .02).toFixed(3)}"></i>`).join("")}</div>`
+      + `<ul class="wg-leg">${rows.map(r => `<li><i class="${r[0]}"></i>${r[1]}<b>${n(r[2])}</b></li>`).join("")}</ul></div>`;
   }
   function answer(d, name) {
     const b = d.body || {}, who = esc(name);
@@ -115,60 +119,54 @@ function previewRender() {
     return `<p>${who} has <b>${n(b.total_downloads)}</b> downloads${on.length > 1 ? `: ${on.join(" and ")}` : ` on ${b.modrinth?.found ? "Modrinth" : "CurseForge"}`}.`
       + (top.length ? `${top.length > 1 ? " Their biggest projects:" : " Their biggest project:"}</p><ol class="top">${top.map(p => `<li><span>${esc(p.name)}</span><b>${n(p.downloads)}</b></li>`).join("")}</ol>` : "</p>");
   }
-  const status = d => d.status === 200 ? "200 OK" : String(d.status);
-  return { json, answer, status };
+  return { widget, answer };
 }
 const R = previewRender();
 
 // Shown until the example creator's real numbers are in the cache.
 const FALLBACK = { status: 200, hit: false, body: {
   username: EXAMPLE_USER, total_downloads: 117144, total_stars: 117,
-  modrinth: { found: true, downloads: 48768, stars: 86, top_projects: [{ name: "Better MC Screenshots", downloads: 42813 }] },
+  modrinth: { found: true, downloads: 48768, stars: 86, avatar_url: "https://cdn.modrinth.com/data/2ZI4wM78/5ee9b8aa7799440755bc09e8d14769d5bb8b04c6_96.webp", top_projects: [{ name: "Better MC Screenshots", downloads: 42813 }] },
   curseforge: { found: true, downloads: 68376, stars: 31, top_projects: [] },
   // (CurseForge projects appear once the real answer is cached)
 } };
 
-const ICON_API = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/></svg>`;
+const ICON_SITE = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M8 14h4M8 17h8"/></svg>`;
 const ICON_MCP = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2.5v5M15 2.5v5M6 7.5h12v3.5a6 6 0 0 1-12 0zM12 17v4.5"/></svg>`; // plug: it connects to your assistant
 
-// Two tiles under the search form on the home page. Typing a username (and pausing) loads that creator's
-// real answer into both previews; the lookup is flagged as a preview so it is not counted in users.json.
+// Two tiles under the search form on the home page: what the API and the MCP server give you, shown with
+// real numbers. Typing a username (and pausing) loads that creator into both; the lookup is flagged as a
+// preview so it is not counted in users.json. Code and setup commands live in the docs.
 export function devPanel(origin, example) {
-  const d = example || FALLBACK, name = EXAMPLE_USER, path = encodeURIComponent(name);
+  const d = example || FALLBACK, name = EXAMPLE_USER;
   const preJs = JSON.stringify({ d, name }).replace(/</g, "\\u003c");
-  return `<div class="tiles" aria-label="For developers">
+  return `<div class="tiles" aria-label="Use your stats elsewhere">
 <section class="tile">
-<header><span class="ico">${ICON_API}</span><div><h2>JSON API</h2><p>Any creator's downloads, stars and top projects in one request. No key needed.</p></div></header>
-<div class="win" aria-live="polite"><div class="bar"><span class="path">GET /api/v1/creator/<span data-path>${esc(path)}</span></span><span class="st ${d.status === 200 ? "ok" : "bad"}" data-status>${R.status(d)}</span></div><pre data-json>${R.json(d)}</pre></div>
-${preHtml(`curl ${origin}/api/v1/creator/`, path)}
-<a class="doclink" href="/docs/api">Read the API docs</a>
+<header><span class="ico">${ICON_SITE}</span><div><h2>Show your downloads on your site</h2><p>A free API gives your website, Discord bot or launcher the same numbers. No key needed.</p></div></header>
+<div class="stage site" aria-live="polite"><div class="site-bar">yoursite.com</div><div class="site-body" data-widget>${R.widget(d, name)}</div></div>
+<a class="doclink" href="/docs/api">See the API docs</a>
 </section>
 <section class="tile">
-<header><span class="ico">${ICON_MCP}</span><div><h2>MCP server</h2><p>Ask Claude or another assistant about downloads, and it looks them up here.</p></div></header>
-<div class="chat" aria-live="polite"><p class="q">How many downloads does <span data-name>${esc(name)}</span> have?</p>
-<p class="tool"><b>get_creator_stats</b> <span data-args>${esc(JSON.stringify({ username: name }))}</span></p>
+<header><span class="ico">${ICON_MCP}</span><div><h2>Ask Claude about your stats</h2><p>Connect CreatorStats to Claude or another AI assistant, then just ask.</p></div></header>
+<div class="stage chat" aria-live="polite"><p class="q">How many downloads does <span data-name>${esc(name)}</span> have?</p>
 <div class="a" data-answer>${R.answer(d, name)}</div></div>
-${preHtml(`claude mcp add --transport http creatorstats ${origin}/mcp`)}
-<a class="doclink" href="/docs/mcp">Read the MCP docs</a>
+<a class="doclink" href="/docs/mcp">Connect it to Claude</a>
 </section>
 </div>
 <script>(()=>{const R=(${previewRender})(),ex=${preJs},T=document.querySelector(".tiles");if(!T)return;
 const q=s=>T.querySelector(s),i=document.querySelector('form input[name="name"]'),c=document.querySelector('form input[name="cf"]');
-const label=n=>{T.querySelectorAll("[data-path]").forEach(e=>e.textContent=encodeURIComponent(n));q("[data-name]").textContent=n;q("[data-args]").textContent=JSON.stringify({username:n})};
-const show=(d,n)=>{label(n);q("[data-json]").innerHTML=R.json(d);const s=q("[data-status]");s.textContent=R.status(d);s.className="st "+(d.status===200?"ok":"bad");q("[data-answer]").innerHTML=R.answer(d,n)};
+const show=(d,n)=>{q("[data-name]").textContent=n;q("[data-widget]").innerHTML=R.widget(d,n);q("[data-answer]").innerHTML=R.answer(d,n)};
 let t,ac;
 const run=()=>{clearTimeout(t);ac&&ac.abort();const v=i.value.trim();
 if(v.length<2){T.classList.remove("busy");return show(ex.d,ex.name)}
-label(v);T.classList.add("busy");
+q("[data-name]").textContent=v;T.classList.add("busy");
 t=setTimeout(async()=>{const my=ac=new AbortController();const cf=c&&c.value.trim();
 try{const r=await fetch("/api/v1/creator/"+encodeURIComponent(v)+(cf&&cf!==v?"?cf="+encodeURIComponent(cf):""),{headers:{"X-Preview":"1"},signal:my.signal});
-show({status:r.status,body:await r.json(),hit:r.headers.get("X-Cache")==="HIT"},v)}
-catch(e){if(e.name!=="AbortError")show({status:502,body:{error:"Could not reach CreatorStats."}},v)}
+show({status:r.status,body:await r.json()},v)}
+catch(e){if(e.name!=="AbortError")show({status:502,body:{}},v)}
 finally{if(ac===my)T.classList.remove("busy")}},600)};
-i&&i.addEventListener("input",run);c&&c.addEventListener("input",run);if(i&&i.value.trim())run()})()</script>${COPY_JS}`;
+i&&i.addEventListener("input",run);c&&c.addEventListener("input",run);if(i&&i.value.trim())run()})()</script>`;
 }
-// A one-line command with a Copy button; \`live\` is the part that follows the typed username.
-const preHtml = (text, live) => `<div class="pre"><pre><code>${esc(text)}${live != null ? `<span data-path>${esc(live)}</span>` : ""}</code></pre><button type="button">Copy</button></div>`;
 
 const head = (active) => `<h1><a href="/" style="text-decoration:none">CreatorStats</a></h1><p class="sub">Developer docs</p>
 <nav class="dtabs" aria-label="Docs">
