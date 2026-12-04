@@ -258,7 +258,8 @@ footer a{color:var(--ink);text-decoration:none;font-weight:600}footer a:hover{te
 body{background-image:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(--mr) 10%,transparent),transparent 60%),radial-gradient(1000px 600px at 110% 110%,color-mix(in srgb,var(--cf) 10%,transparent),transparent 60%);background-attachment:fixed;min-height:100vh}
 a{color:inherit}h1{font-size:28px;letter-spacing:-.02em;margin:0 0 4px}.sub{color:var(--mute);margin:0 0 24px}
 form{display:flex;gap:8px;flex-wrap:wrap}input{flex:1 1 220px;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
-input:focus,button:focus{outline:2px solid var(--focus);outline-offset:1px}
+button:focus{outline:2px solid var(--focus);outline-offset:1px}
+input:focus{outline:none;border-color:color-mix(in srgb,var(--ink) 35%,var(--line))}
 button{font:inherit;font-weight:600;padding:10px 18px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);cursor:pointer}
 details{flex-basis:100%;color:var(--mute);font-size:12px;opacity:.55;transition:opacity .15s}
 details:hover,details[open],details:focus-within{opacity:1}
