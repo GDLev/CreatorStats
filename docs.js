@@ -102,7 +102,7 @@ export function devPanel(origin, example) {
   const preJs = JSON.stringify({ d, name }).replace(/</g, "\\u003c");
   return `<section class="mcp" aria-labelledby="mcp-h" data-hero="/docs/mcp">
 <div class="mcp-text"><span class="ico" data-hero-img>${ICON_MCP}</span>
-<h2 id="mcp-h" data-hero-title>Ask Claude about any creator</h2>
+<h2 id="mcp-h" data-hero-title>Ask AI about any creator</h2>
 <p>Add CreatorStats to Claude. Then just ask.</p>
 ${pre(`claude mcp add --transport http creatorstats ${origin}/mcp`)}
 <a class="doclink" href="/docs/mcp">How to set it up</a></div>
@@ -129,7 +129,7 @@ i&&i.addEventListener("input",run);c&&c.addEventListener("input",run);if(i&&i.va
 // Docs header: icon and title in the same place as a project's header, so links that carry an icon and a
 // title (the home MCP block) fly into it the way a project row does.
 const ICON_API = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/></svg>`;
-const DOC_TITLES = { api: ["JSON API", ICON_API], mcp: ["Ask Claude about any creator", ICON_MCP] };
+const DOC_TITLES = { api: ["JSON API", ICON_API], mcp: ["Ask AI about any creator", ICON_MCP] };
 const head = (active) => `<h1><a href="/" style="text-decoration:none">CreatorStats</a></h1>
 <div class="head dhead"><span class="ico">${DOC_TITLES[active][1]}</span><div><div class="uname">${DOC_TITLES[active][0]}</div></div></div>
 <nav class="dtabs" aria-label="Docs">
