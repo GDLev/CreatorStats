@@ -13,7 +13,7 @@ code,pre{font-family:var(--mono);font-size:12.5px}
   border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--card) 88%,transparent);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .mcp-text{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;min-width:0}
-.ico{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--code);color:var(--ink)}
+.ico{display:grid;place-items:center;flex:none;aspect-ratio:1;width:38px;height:38px;border-radius:10px;background:var(--code);color:var(--ink)}
 .ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mcp h2{margin:4px 0 0;font-size:21px;line-height:1.25;letter-spacing:-.02em}
 .mcp-text p{margin:0;font-size:15px;line-height:1.5;color:var(--mute)}
