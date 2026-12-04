@@ -264,7 +264,7 @@ button{font:inherit;font-weight:600;padding:10px 18px;border:0;border-radius:8px
 details{flex-basis:100%;color:var(--mute);font-size:12px;opacity:.55;transition:opacity .15s}
 details:hover,details[open],details:focus-within{opacity:1}
 summary{cursor:pointer;list-style:none;width:max-content}summary::-webkit-details-marker{display:none}
-summary:hover{text-decoration:underline}details input{margin-top:6px;width:100%;font-size:13px;padding:8px 10px}
+summary:hover{text-decoration:underline}details input{margin-top:8px;width:100%;font-size:15px;line-height:1.5} /* same as the main name field; only the size of the summary text around it is smaller */
 .head{display:flex;align-items:stretch;gap:18px;margin:36px 0 22px}.head img{width:92px;height:92px;flex:none;border-radius:18px;background:var(--line);object-fit:cover}
 .head>div{display:flex;flex-direction:column;justify-content:space-between;min-width:0}
 .uname{font-size:38px;font-weight:800;line-height:1.05;color:var(--ink);letter-spacing:-.03em;overflow-wrap:anywhere}
