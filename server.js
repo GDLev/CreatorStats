@@ -412,8 +412,6 @@ initLists();`;
 // content slides in with a plain CSS animation.
 const NAV_CSS = `
 h1{view-transition-name:brand}form{view-transition-name:search}.dtabs{view-transition-name:doctabs}
-/* Pages with a different column (docs vs the rest): the title and search would slide sideways, so the whole page crossfades instead. */
-html.vt-plain h1,html.vt-plain form,html.vt-plain .dtabs{view-transition-name:none}
 :root{view-transition-name:none}.wrap{view-transition-name:content}
 .uhead img{view-transition-name:avatar}.uhead .uname{view-transition-name:uname}
 .phead img,.dhead .ico{view-transition-name:hero}.phead .uname,.dhead .uname{view-transition-name:hero-title}
@@ -474,11 +472,9 @@ const NAV_JS = `(() => {
     if (document.startViewTransition) {
       try {
         vt?.skipTransition();
-        // Only the docs use a different column width; there the title would slide sideways, so crossfade the page.
-        H.classList.toggle("vt-plain", document.querySelector(".wrap").classList.contains("docs") !== next.classList.contains("docs"));
         const t = vt = document.startViewTransition(swap);
         t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {});
-        t.finished.catch(() => {}).finally(() => { clear(); if (vt === t) { vt = null; H.classList.remove("vt-plain"); } });
+        t.finished.catch(() => {}).finally(() => { clear(); if (vt === t) vt = null; });
         return;
       } catch {}
     }

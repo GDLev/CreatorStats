@@ -41,8 +41,9 @@ code,pre{font-family:var(--mono);font-size:12.5px}
 .dtabs a{padding:6px 14px;border-radius:7px;font-size:14px;font-weight:600;color:var(--mute);text-decoration:none}
 .dtabs a:hover{color:var(--ink)}.dtabs a[aria-current]{background:var(--ink);color:var(--bg)}
 .dtabs a:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
-/* The whole docs column (title, tabs, text) is one reading width, centred, so both margins match. */
-.wrap.docs{max-width:700px}
+/* Docs use the same page column as profiles, so the header stays put between pages; the text itself is a
+   narrower reading column, centred, so its margins match. */
+.wrap.docs .doc{max-width:668px;margin-inline:auto}
 .dhead{margin:28px 0 18px;align-items:center}
 .dhead .ico{width:64px;height:64px;border-radius:16px}.dhead .ico svg{width:32px;height:32px;stroke-width:1.7}
 .dhead .uname{font-size:30px}
