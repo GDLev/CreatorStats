@@ -410,7 +410,9 @@ initLists();`;
 // project's icon and name fly from its row into the project header (and back). Without it, the new
 // content slides in with a plain CSS animation.
 const NAV_CSS = `
-h1{view-transition-name:brand}form{view-transition-name:search}footer{view-transition-name:footer}
+h1{view-transition-name:brand}form{view-transition-name:search}footer{view-transition-name:footer}.dtabs{view-transition-name:doctabs}
+/* Pages with a different column (docs vs the rest): the title and search would slide sideways, so the whole page crossfades instead. */
+html.vt-plain h1,html.vt-plain form,html.vt-plain .dtabs{view-transition-name:none}
 :root{view-transition-name:none}.wrap{view-transition-name:content}
 .uhead img{view-transition-name:avatar}.uhead .uname{view-transition-name:uname}
 .phead img{view-transition-name:hero}.phead .uname{view-transition-name:hero-title}
@@ -421,9 +423,9 @@ h1{view-transition-name:brand}form{view-transition-name:search}footer{view-trans
 @keyframes vt-in{from{opacity:0;transform:translateY(22px)}}
 ::view-transition-group(*){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 ::view-transition-old(hero-title),::view-transition-new(hero-title),::view-transition-old(uname),::view-transition-new(uname){height:100%;width:auto;object-fit:none;object-position:left center}
-.wrap>:not(h1,form,footer){transition:opacity .25s}
-html.nav-pending .wrap>:not(h1,form,footer){opacity:.45}
-.wrap.enter>:not(h1,form,footer){animation:vt-in .48s cubic-bezier(.2,.8,.2,1) both}
+.wrap>:not(h1,form,footer,.dtabs){transition:opacity .25s}
+html.nav-pending .wrap>:not(h1,form,footer,.dtabs){opacity:.45}
+.wrap.enter>:not(h1,form,footer,.dtabs){animation:vt-in .48s cubic-bezier(.2,.8,.2,1) both}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*),.wrap.enter>*{animation:none!important}}`;
 
 const NAV_JS = `(() => {
@@ -433,7 +435,7 @@ const NAV_JS = `(() => {
   const tag = li => { if (li) { setName(li.querySelector("img"), "hero"); setName(li.querySelector(".t"), "hero-title"); } };
   const rowFor = path => [...document.querySelectorAll("a.pl")].find(a => a.pathname === path)?.closest("li");
   const ours = u => u.origin === location.origin && /^\\/(u|p\\/|docs\\/|$)/.test(u.pathname) && !/\\.(png|webp|gif)$/.test(u.pathname);
-  let cur = location.pathname, seq = 0;
+  let cur = location.pathname, seq = 0, vt = null;
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   history.replaceState({ scroll: scrollY }, "");
 
@@ -464,7 +466,14 @@ const NAV_JS = `(() => {
     if (!from.startsWith("/p/") && to.startsWith("/p/")) tag(rowFor(to)); // author -> project: this row flies into the header
     if (still.matches || document.hidden) return swap(); // hidden tabs never paint, so a transition would stall
     if (document.startViewTransition) {
-      try { document.startViewTransition(swap).finished.finally(clear); return; } catch {}
+      try {
+        vt?.skipTransition();
+        H.classList.toggle("vt-plain", document.querySelector(".wrap").className !== next.className);
+        const t = vt = document.startViewTransition(swap);
+        t.ready.catch(() => {}); t.updateCallbackDone.catch(() => {});
+        t.finished.catch(() => {}).finally(() => { clear(); if (vt === t) { vt = null; H.classList.remove("vt-plain"); } });
+        return;
+      } catch {}
     }
     swap();
     next.classList.add("enter"); setTimeout(() => next.classList.remove("enter"), 600);
@@ -796,9 +805,9 @@ http.createServer(async (req, res) => {
 ${form(name, cf)}
 <div class="head uhead">${avatar ? `<img src="${esc(avatar)}" alt="">` : ""}<div><div class="uname">${esc(name)}</div><div class="totals"><div class="grand"><b>${fmt(s.total)}</b>total downloads</div>${s.stars != null ? `<div class="grand"><b>★ ${fmt(s.stars)}</b>total stars</div>` : ""}</div></div></div>
 <div class="grid">${platformCard("mr", "Modrinth", s.mr)}${platformCard("cf", "CurseForge", s.cf)}</div>
-<script>document.querySelector(".copy button").onclick=async e=>{const b=e.currentTarget,u=b.dataset.url,t=b.textContent;
+<script>document.querySelector(".copy button")&&(document.querySelector(".copy button").onclick=async e=>{const b=e.currentTarget,u=b.dataset.url,t=b.textContent;
 try{await navigator.clipboard.writeText(u)}catch{const a=document.createElement("textarea");a.value=u;document.body.append(a);a.select();document.execCommand("copy");a.remove()}
-b.textContent="copied!";clearTimeout(b._t);b._t=setTimeout(()=>b.textContent=t,1500)}</script>`,
+b.textContent="copied!";clearTimeout(b._t);b._t=setTimeout(()=>b.textContent=t,1500)})</script>`,
       }));
     }
 

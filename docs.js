@@ -8,16 +8,15 @@ export const EXAMPLE_USER = "GDLev";
 export const DOCS_CSS = `
 :root{--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;--code:color-mix(in srgb,var(--ink) 5%,var(--card))}
 code,pre{font-family:var(--mono);font-size:12.5px}
-.wrap.home{padding-top:clamp(40px,8vh,88px)}
 /* Home: one block for the MCP server under the search, and a quiet line for the API */
-.mcp{margin-top:32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:center;padding:24px;
+.mcp{margin-top:32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:stretch;padding:24px;
   border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--card) 88%,transparent);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.mcp-text{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0}
+.mcp-text{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;min-width:0}
 .ico{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--code);color:var(--ink)}
 .ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mcp h2{margin:4px 0 0;font-size:21px;line-height:1.25;letter-spacing:-.02em}
-.mcp-text p{margin:0;font-size:14px;line-height:1.55;color:var(--mute)}
+.mcp-text p{margin:0;font-size:15px;line-height:1.5;color:var(--mute)}
 .mcp .pre{margin:4px 0 0;align-self:stretch}
 .mcp .pre pre{padding:9px 72px 9px 12px;white-space:pre;overflow-x:auto;scrollbar-width:none;
   -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 96px),transparent calc(100% - 66px));mask-image:linear-gradient(to right,#000 calc(100% - 96px),transparent calc(100% - 66px))}
@@ -26,17 +25,13 @@ code,pre{font-family:var(--mono);font-size:12.5px}
 .doclink{font-size:14px;font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;text-decoration-thickness:2px;transition:text-decoration-color .15s}
 .doclink:hover{text-decoration-color:currentColor}
 .doclink:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:3px}
-.chat{display:flex;flex-direction:column;gap:12px;padding:16px;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--code);transition:opacity .2s}
+.chat{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:18px;min-width:0;min-height:100%;border-radius:12px;background:var(--code);transition:opacity .2s}
 .mcp.busy .chat{opacity:.5}
-.chat p{margin:0;font-size:14px;line-height:1.5}
-.chat .q{align-self:flex-end;max-width:88%;padding:8px 13px;border-radius:14px 14px 4px 14px;background:var(--ink);color:var(--bg)}
-.chat .tool{align-self:flex-start;max-width:100%;padding:4px 9px;border:1px dashed color-mix(in srgb,var(--mute) 45%,transparent);border-radius:7px;
-  font:12px/1.5 var(--mono);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chat .tool b{color:var(--ink);font-weight:600}
-.chat .top{margin:8px 0 0;padding:0;border-top:1px solid var(--line)}
-.chat .top li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
-.chat .top li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chat .top li b{font-variant-numeric:tabular-nums;font-weight:600}
+.chat p{margin:0;font-size:15px;line-height:1.45}
+.chat .q,.chat .a p{max-width:90%;padding:9px 14px;border-radius:16px}
+.chat .q{align-self:flex-end;border-bottom-right-radius:5px;background:var(--ink);color:var(--bg)}
+.chat .a{display:flex}.chat .a p{border-bottom-left-radius:5px;background:var(--card);border:1px solid var(--line)}
+.chat .a b{font-size:17px;font-variant-numeric:tabular-nums}
 .devnote{margin:16px 0 0;font-size:12px;color:var(--mute);opacity:.6;transition:opacity .15s}
 .devnote:hover,.devnote:focus-within{opacity:1}
 .devnote a{color:var(--mute);text-underline-offset:3px}.devnote a:hover{color:var(--ink)}
@@ -79,18 +74,9 @@ function previewRender() {
   const n = v => Number(v || 0).toLocaleString("en-US");
   function answer(d, name) {
     const b = d.body || {}, who = esc(name);
-    if (d.status === 404) return `<p>I couldn't find ${who} on Modrinth or CurseForge. Is the username spelled right?</p>`;
-    if (d.status !== 200) return "<p>Modrinth and CurseForge aren't answering right now. Ask again in a minute.</p>";
-    const on = [b.modrinth?.found && `${n(b.modrinth.downloads)} on Modrinth`, b.curseforge?.found && `${n(b.curseforge.downloads)} on CurseForge`].filter(Boolean);
-    // The same project on both platforms counts once, with both download counts added up.
-    const by = new Map();
-    for (const p of [...(b.modrinth?.top_projects || []), ...(b.curseforge?.top_projects || [])]) {
-      const key = String(p.name).toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-      by.set(key, { name: p.name, downloads: (by.get(key)?.downloads || 0) + (p.downloads || 0) });
-    }
-    const top = [...by.values()].sort((x, y) => y.downloads - x.downloads).slice(0, 3);
-    return `<p>${who} has <b>${n(b.total_downloads)}</b> downloads${on.length > 1 ? `: ${on.join(" and ")}` : ` on ${b.modrinth?.found ? "Modrinth" : "CurseForge"}`}.`
-      + (top.length ? `${top.length > 1 ? " Their biggest projects:" : " Their biggest project:"}</p><ol class="top">${top.map(p => `<li><span>${esc(p.name)}</span><b>${n(p.downloads)}</b></li>`).join("")}</ol>` : "</p>");
+    if (d.status === 404) return `<p>I can't find ${who}.</p>`;
+    if (d.status !== 200) return "<p>Try again in a minute.</p>";
+    return `<p>${who} has <b>${n(b.total_downloads)}</b> downloads.</p>`;
   }
   return { answer };
 }
@@ -115,17 +101,16 @@ export function devPanel(origin, example) {
   return `<section class="mcp" aria-labelledby="mcp-h">
 <div class="mcp-text"><span class="ico">${ICON_MCP}</span>
 <h2 id="mcp-h">Ask Claude about any creator</h2>
-<p>Connect the CreatorStats MCP server to Claude or another AI assistant, then ask about downloads in plain words.</p>
+<p>Add CreatorStats to Claude. Then just ask.</p>
 ${pre(`claude mcp add --transport http creatorstats ${origin}/mcp`)}
-<a class="doclink" href="/docs/mcp">Set it up in other apps</a></div>
+<a class="doclink" href="/docs/mcp">How to set it up</a></div>
 <div class="chat" aria-live="polite"><p class="q">How many downloads does <span data-name>${esc(name)}</span> have?</p>
-<p class="tool"><b>get_creator_stats</b> <span data-args>${esc(JSON.stringify({ username: name }))}</span></p>
 <div class="a" data-answer>${R.answer(d, name)}</div></div>
 </section>
 <p class="devnote">Are you a dev? <a href="/docs/api">See the API docs here</a></p>
 <script>(()=>{const R=(${previewRender})(),ex=${preJs},M=document.querySelector(".mcp");if(!M)return;
 const q=s=>M.querySelector(s),i=document.querySelector('form input[name="name"]'),c=document.querySelector('form input[name="cf"]');
-const label=n=>{q("[data-name]").textContent=n;q("[data-args]").textContent=JSON.stringify({username:n})};
+const label=n=>{q("[data-name]").textContent=n};
 const show=(d,n)=>{label(n);q("[data-answer]").innerHTML=R.answer(d,n)};
 let t,ac;
 const run=()=>{clearTimeout(t);ac&&ac.abort();const v=i.value.trim();
