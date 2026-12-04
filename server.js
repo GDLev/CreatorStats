@@ -1,10 +1,12 @@
 // CreatorStats — Modrinth + CurseForge stats for a creator, with Discord/OpenGraph embeds.
-// Zero dependencies. Run: node server.js   (optional env: PORT, CF_API_KEY)
+// Run: node server.js   (optional env: PORT, CF_API_KEY). Public JSON API at /api/v1 and MCP server at /mcp (api.js).
 import http from "node:http";
 import fs, { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderCard } from "./og.js";
+import { createApi } from "./api.js";
+import { DOCS_CSS, devPanel, apiDocs, mcpDocs } from "./docs.js";
 
 const PORT = process.env.PORT || 3000;
 const CF_API_KEY = process.env.CF_API_KEY || ""; // from console.curseforge.com (put in .env) — enables CurseForge star counts
@@ -430,7 +432,7 @@ const NAV_JS = `(() => {
   const clear = () => document.querySelectorAll("li img,li .t").forEach(el => el.style.viewTransitionName = "");
   const tag = li => { if (li) { setName(li.querySelector("img"), "hero"); setName(li.querySelector(".t"), "hero-title"); } };
   const rowFor = path => [...document.querySelectorAll("a.pl")].find(a => a.pathname === path)?.closest("li");
-  const ours = u => u.origin === location.origin && /^\\/(u|p\\/|$)/.test(u.pathname) && !/\\.(png|webp|gif)$/.test(u.pathname);
+  const ours = u => u.origin === location.origin && /^\\/(u|p\\/|docs\\/|$)/.test(u.pathname) && !/\\.(png|webp|gif)$/.test(u.pathname);
   let cur = location.pathname, seq = 0;
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   history.replaceState({ scroll: scrollY }, "");
@@ -490,7 +492,7 @@ const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 51
 function page({ title, og, body }) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="/icon.svg" type="image/svg+xml"><meta name="theme-color" content="#121115">
-<title>${esc(title)}</title>${og || ""}<style>${CSS}${NAV_CSS}</style></head><body><canvas id="bg" aria-hidden="true"></canvas><div class="wrap">${body}<footer>made with <span class="heart" aria-label="love">❤️</span> by <a href="https://gdlev.dev" target="_blank" rel="noopener">GDLev</a></footer></div><script>${NAV_JS}${BG_JS}${LIST_JS}</script></body></html>`;
+<title>${esc(title)}</title>${og || ""}<style>${CSS}${NAV_CSS}${DOCS_CSS}</style></head><body><canvas id="bg" aria-hidden="true"></canvas><div class="wrap">${body}<footer>made with <span class="heart" aria-label="love">❤️</span> by <a href="https://gdlev.dev" target="_blank" rel="noopener">GDLev</a></footer></div><script>${NAV_JS}${BG_JS}${LIST_JS}</script></body></html>`;
 }
 
 function form(mr = "", cf = "") {
@@ -670,6 +672,10 @@ function recordUser(name, cf, s, kind) {
   saveUsers();
 }
 
+// ---------- JSON API (/api/v1) and MCP server (/mcp), one-hour in-memory cache: see api.js ----------
+const { handleApi, handleMcp } = createApi({ stats, projectPair, recordUser });
+const originOf = req => `${req.headers["x-forwarded-proto"] || "http"}://${req.headers.host}`;
+
 // ----------- views ----------
 const VIEWS_DATA = "./data/views.txt";
 if (!existsSync(VIEWS_DATA)) fs.writeFileSync(VIEWS_DATA, "");
@@ -714,6 +720,17 @@ http.createServer(async (req, res) => {
     if (url.pathname === "/views") {
       res.writeHead(200, { "Content-Type": "text/plain", "Cache-Control": "public, max-age=600" });
       return res.end(views_readable.toString());
+    }
+
+    if (await handleApi(req, res, url) || await handleMcp(req, res, url)) return;
+    if (url.pathname === "/docs" || url.pathname === "/docs/") { res.writeHead(302, { Location: "/docs/api" }); return res.end(); }
+    if (url.pathname === "/docs/api" || url.pathname === "/docs/mcp") {
+      const api = url.pathname === "/docs/api";
+      return send(200, page({
+        title: `${api ? "JSON API" : "MCP server"} · CreatorStats`,
+        og: `<meta property="og:site_name" content="CreatorStats"><meta property="og:title" content="CreatorStats ${api ? "JSON API" : "MCP server"}"><meta property="og:description" content="${api ? "Free JSON API for Modrinth + CurseForge creator stats." : "Ask Claude or any MCP client about Modrinth + CurseForge downloads."}"><meta name="theme-color" content="#1bd96a">`,
+        body: (api ? apiDocs : mcpDocs)(originOf(req)),
+      }));
     }
 
     // /og/<name>.png?cf=Y  ->  1200x630 stats card for Discord embeds
@@ -788,7 +805,7 @@ b.textContent="copied!";clearTimeout(b._t);b._t=setTimeout(()=>b.textContent=t,1
       return send(200, page({
         title: "CreatorStats",
         og: `<meta property="og:site_name" content="CreatorStats"><meta property="og:title" content="CreatorStats"><meta property="og:description" content="Modrinth + CurseForge download stats for any creator."><meta name="theme-color" content="#1bd96a">`,
-        body: `<h1>CreatorStats</h1><p class="sub">Enter a username to see Modrinth and CurseForge downloads and top projects.</p>${form()}`,
+        body: `<h1>CreatorStats</h1><p class="sub">Enter a username to see Modrinth and CurseForge downloads and top projects.</p>${form()}${devPanel(originOf(req))}`,
       }));
     }
 
