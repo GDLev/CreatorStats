@@ -1,4 +1,4 @@
-// Home-page developer panel and the /docs/api, /docs/mcp pages.
+// Home-page MCP block (plus a quiet link to the API docs), and the /docs/api, /docs/mcp pages.
 import { API_TTL } from "./api.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -8,47 +8,39 @@ export const EXAMPLE_USER = "GDLev";
 export const DOCS_CSS = `
 :root{--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;--code:color-mix(in srgb,var(--ink) 5%,var(--card))}
 code,pre{font-family:var(--mono);font-size:12.5px}
-.wrap.home{max-width:1060px;padding-top:clamp(40px,7vh,80px)}
-/* Home: two tiles under the search, each a live preview of what you get */
-.tiles{margin-top:32px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.tile{display:flex;flex-direction:column;gap:14px;min-width:0;padding:20px;border:1px solid var(--line);border-radius:14px;
-  background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.tile header{display:flex;gap:12px;align-items:flex-start}
-.ico{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--code);color:var(--ink)}
+.wrap.home{padding-top:clamp(40px,8vh,88px)}
+/* Home: one block for the MCP server under the search, and a quiet line for the API */
+.mcp{margin-top:32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:center;padding:24px;
+  border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--card) 88%,transparent);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mcp-text{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0}
+.ico{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--code);color:var(--ink)}
 .ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tile h2{margin:0;font-size:17px;line-height:1.3;letter-spacing:-.015em}
-.tile header p{margin:2px 0 0;font-size:13.5px;line-height:1.45;color:var(--mute)}
-.win,.chat{flex:1;min-height:220px;border:1px solid var(--line);border-radius:10px;background:var(--code);transition:opacity .2s}
-.tiles.busy .win,.tiles.busy .chat{opacity:.5}
-.win{display:flex;flex-direction:column;overflow:hidden}
-.bar{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);font:12px/1.4 var(--mono);color:var(--mute);white-space:nowrap}
-.bar .path{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
-.st{flex:none;padding:1px 7px;border-radius:5px;font-weight:700;font-size:11px}
-.st.ok{background:color-mix(in srgb,var(--mr) 18%,transparent);color:var(--mr-ink)}
-.st.bad{background:color-mix(in srgb,var(--cf) 18%,transparent);color:var(--cf-ink)}
-.win pre{flex:1;margin:0;padding:12px 14px;font-size:12.5px;line-height:1.65;overflow-x:auto;white-space:pre}
-.win .k{color:var(--mute)}.win .s{color:var(--mr-ink)}.win .v{color:var(--ink);font-weight:700}.win .z{color:var(--cf-ink)}
-.chat{display:flex;flex-direction:column;gap:12px;padding:16px}
+.mcp h2{margin:4px 0 0;font-size:21px;line-height:1.25;letter-spacing:-.02em}
+.mcp-text p{margin:0;font-size:14px;line-height:1.55;color:var(--mute)}
+.mcp .pre{margin:4px 0 0;align-self:stretch}
+.mcp .pre pre{padding:9px 72px 9px 12px;white-space:pre;overflow-x:auto;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 96px),transparent calc(100% - 66px));mask-image:linear-gradient(to right,#000 calc(100% - 96px),transparent calc(100% - 66px))}
+.mcp .pre pre::-webkit-scrollbar{display:none}
+.mcp .pre button{top:50%;transform:translateY(-50%);opacity:1}
+.doclink{font-size:14px;font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;text-decoration-thickness:2px;transition:text-decoration-color .15s}
+.doclink:hover{text-decoration-color:currentColor}
+.doclink:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:3px}
+.chat{display:flex;flex-direction:column;gap:12px;padding:16px;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--code);transition:opacity .2s}
+.mcp.busy .chat{opacity:.5}
 .chat p{margin:0;font-size:14px;line-height:1.5}
 .chat .q{align-self:flex-end;max-width:88%;padding:8px 13px;border-radius:14px 14px 4px 14px;background:var(--ink);color:var(--bg)}
 .chat .tool{align-self:flex-start;max-width:100%;padding:4px 9px;border:1px dashed color-mix(in srgb,var(--mute) 45%,transparent);border-radius:7px;
   font:12px/1.5 var(--mono);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat .tool b{color:var(--ink);font-weight:600}
-.chat .a{max-width:94%}
 .chat .top{margin:8px 0 0;padding:0;border-top:1px solid var(--line)}
 .chat .top li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
 .chat .top li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chat .top li b{font-variant-numeric:tabular-nums;font-weight:600}
-.tile .pre{margin:0}
-.tile .pre pre{padding:9px 72px 9px 12px;white-space:pre;overflow-x:auto;scrollbar-width:none;
-  -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 96px),transparent calc(100% - 66px));mask-image:linear-gradient(to right,#000 calc(100% - 96px),transparent calc(100% - 66px))}
-.tile .pre pre::-webkit-scrollbar{display:none}
-.tile .pre button{top:50%;transform:translateY(-50%);opacity:1}
-.doclink{align-self:flex-start;font-size:14px;font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;text-decoration-thickness:2px;transition:text-decoration-color .15s}
-.doclink:hover{text-decoration-color:currentColor}
-.doclink:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:3px}
-@media (max-width:720px){.tiles{grid-template-columns:1fr}.win,.chat{min-height:0}}
-@media (max-width:480px){.tile{padding:16px}.win pre{font-size:11.5px;padding:10px 12px}}
+.devnote{margin:16px 0 0;font-size:12px;color:var(--mute);opacity:.6;transition:opacity .15s}
+.devnote:hover,.devnote:focus-within{opacity:1}
+.devnote a{color:var(--mute);text-underline-offset:3px}.devnote a:hover{color:var(--ink)}
+@media (max-width:720px){.mcp{grid-template-columns:1fr;gap:20px;padding:18px}}
 /* Docs */
 .dtabs{display:flex;gap:4px;margin:4px 0 8px;padding:4px;width:max-content;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .dtabs a{padding:6px 14px;border-radius:7px;font-size:14px;font-weight:600;color:var(--mute);text-decoration:none}
@@ -80,26 +72,11 @@ try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement(
 b.textContent="Copied";b.classList.add("done");clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent="Copy";b.classList.remove("done")},1500)})</script>`;
 const pre = text => `<div class="pre"><pre><code>${esc(text)}</code></pre><button type="button">Copy</button></div>`;
 
-// Renders the two previews. Self-contained: the same source runs on the server (first paint) and in the
+// Renders the chat preview. Self-contained: the same source runs on the server (first paint) and in the
 // browser (after typing), via Function.prototype.toString.
 function previewRender() {
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const n = v => Number(v || 0).toLocaleString("en-US");
-  const k = s => `<span class="k">"${s}"</span>`;
-  const str = s => `<span class="s">"${esc(s)}"</span>`;
-  const val = v => v == null || typeof v === "boolean" ? `<span class="z">${v}</span>` : `<span class="v">${v}</span>`;
-  // One platform is opened up to show a project; the other stays on one line.
-  const side = (p, open) => {
-    if (!p || !p.found) return `{ ${k("found")}: ${val(false)} }`;
-    const t = (p.top_projects || [])[0];
-    if (!open || !t) return `{ ${k("downloads")}: ${val(p.downloads)}, … }`;
-    return `{\n    ${k("downloads")}: ${val(p.downloads)},\n    ${k("top_projects")}: [{ ${k("name")}: ${str(t.name)}, … }, …]\n  }`;
-  };
-  function json(d) {
-    const b = d.body || {};
-    if (d.status !== 200) return `{\n  ${k("error")}: ${str(b.error)}\n}`;
-    return `{\n  ${k("username")}: ${str(b.username)},\n  ${k("total_downloads")}: ${val(b.total_downloads)},\n  ${k("total_stars")}: ${val(b.total_stars)},\n  ${k("modrinth")}: ${side(b.modrinth, true)},\n  ${k("curseforge")}: ${side(b.curseforge, !b.modrinth?.found)},\n  ${k("cache")}: { ${k("hit")}: ${val(!!d.hit)}, … }\n}`;
-  }
   function answer(d, name) {
     const b = d.body || {}, who = esc(name);
     if (d.status === 404) return `<p>I couldn't find ${who} on Modrinth or CurseForge. Is the username spelled right?</p>`;
@@ -115,8 +92,7 @@ function previewRender() {
     return `<p>${who} has <b>${n(b.total_downloads)}</b> downloads${on.length > 1 ? `: ${on.join(" and ")}` : ` on ${b.modrinth?.found ? "Modrinth" : "CurseForge"}`}.`
       + (top.length ? `${top.length > 1 ? " Their biggest projects:" : " Their biggest project:"}</p><ol class="top">${top.map(p => `<li><span>${esc(p.name)}</span><b>${n(p.downloads)}</b></li>`).join("")}</ol>` : "</p>");
   }
-  const status = d => d.status === 200 ? "200 OK" : String(d.status);
-  return { json, answer, status };
+  return { answer };
 }
 const R = previewRender();
 
@@ -128,47 +104,40 @@ const FALLBACK = { status: 200, hit: false, body: {
   // (CurseForge projects appear once the real answer is cached)
 } };
 
-const ICON_API = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/></svg>`;
 const ICON_MCP = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2.5v5M15 2.5v5M6 7.5h12v3.5a6 6 0 0 1-12 0zM12 17v4.5"/></svg>`; // plug: it connects to your assistant
 
-// Two tiles under the search form on the home page. Typing a username (and pausing) loads that creator's
-// real answer into both previews; the lookup is flagged as a preview so it is not counted in users.json.
+// Under the search form on the home page: the MCP server, with a live chat preview, then one quiet line
+// pointing developers at the API docs. Typing a username (and pausing) loads that creator into the chat;
+// the lookup is flagged as a preview so it is not counted in users.json.
 export function devPanel(origin, example) {
-  const d = example || FALLBACK, name = EXAMPLE_USER, path = encodeURIComponent(name);
+  const d = example || FALLBACK, name = EXAMPLE_USER;
   const preJs = JSON.stringify({ d, name }).replace(/</g, "\\u003c");
-  return `<div class="tiles" aria-label="For developers">
-<section class="tile">
-<header><span class="ico">${ICON_API}</span><div><h2>JSON API</h2><p>Any creator's downloads, stars and top projects in one request. No key needed.</p></div></header>
-<div class="win" aria-live="polite"><div class="bar"><span class="path">GET /api/v1/creator/<span data-path>${esc(path)}</span></span><span class="st ${d.status === 200 ? "ok" : "bad"}" data-status>${R.status(d)}</span></div><pre data-json>${R.json(d)}</pre></div>
-${preHtml(`curl ${origin}/api/v1/creator/`, path)}
-<a class="doclink" href="/docs/api">Read the API docs</a>
-</section>
-<section class="tile">
-<header><span class="ico">${ICON_MCP}</span><div><h2>MCP server</h2><p>Ask Claude or another assistant about downloads, and it looks them up here.</p></div></header>
+  return `<section class="mcp" aria-labelledby="mcp-h">
+<div class="mcp-text"><span class="ico">${ICON_MCP}</span>
+<h2 id="mcp-h">Ask Claude about any creator</h2>
+<p>Connect the CreatorStats MCP server to Claude or another AI assistant, then ask about downloads in plain words.</p>
+${pre(`claude mcp add --transport http creatorstats ${origin}/mcp`)}
+<a class="doclink" href="/docs/mcp">Set it up in other apps</a></div>
 <div class="chat" aria-live="polite"><p class="q">How many downloads does <span data-name>${esc(name)}</span> have?</p>
 <p class="tool"><b>get_creator_stats</b> <span data-args>${esc(JSON.stringify({ username: name }))}</span></p>
 <div class="a" data-answer>${R.answer(d, name)}</div></div>
-${preHtml(`claude mcp add --transport http creatorstats ${origin}/mcp`)}
-<a class="doclink" href="/docs/mcp">Read the MCP docs</a>
 </section>
-</div>
-<script>(()=>{const R=(${previewRender})(),ex=${preJs},T=document.querySelector(".tiles");if(!T)return;
-const q=s=>T.querySelector(s),i=document.querySelector('form input[name="name"]'),c=document.querySelector('form input[name="cf"]');
-const label=n=>{T.querySelectorAll("[data-path]").forEach(e=>e.textContent=encodeURIComponent(n));q("[data-name]").textContent=n;q("[data-args]").textContent=JSON.stringify({username:n})};
-const show=(d,n)=>{label(n);q("[data-json]").innerHTML=R.json(d);const s=q("[data-status]");s.textContent=R.status(d);s.className="st "+(d.status===200?"ok":"bad");q("[data-answer]").innerHTML=R.answer(d,n)};
+<p class="devnote">Are you a dev? <a href="/docs/api">See the API docs here</a></p>
+<script>(()=>{const R=(${previewRender})(),ex=${preJs},M=document.querySelector(".mcp");if(!M)return;
+const q=s=>M.querySelector(s),i=document.querySelector('form input[name="name"]'),c=document.querySelector('form input[name="cf"]');
+const label=n=>{q("[data-name]").textContent=n;q("[data-args]").textContent=JSON.stringify({username:n})};
+const show=(d,n)=>{label(n);q("[data-answer]").innerHTML=R.answer(d,n)};
 let t,ac;
 const run=()=>{clearTimeout(t);ac&&ac.abort();const v=i.value.trim();
-if(v.length<2){T.classList.remove("busy");return show(ex.d,ex.name)}
-label(v);T.classList.add("busy");
+if(v.length<2){M.classList.remove("busy");return show(ex.d,ex.name)}
+label(v);M.classList.add("busy");
 t=setTimeout(async()=>{const my=ac=new AbortController();const cf=c&&c.value.trim();
 try{const r=await fetch("/api/v1/creator/"+encodeURIComponent(v)+(cf&&cf!==v?"?cf="+encodeURIComponent(cf):""),{headers:{"X-Preview":"1"},signal:my.signal});
-show({status:r.status,body:await r.json(),hit:r.headers.get("X-Cache")==="HIT"},v)}
-catch(e){if(e.name!=="AbortError")show({status:502,body:{error:"Could not reach CreatorStats."}},v)}
-finally{if(ac===my)T.classList.remove("busy")}},600)};
+show({status:r.status,body:await r.json()},v)}
+catch(e){if(e.name!=="AbortError")show({status:502,body:{}},v)}
+finally{if(ac===my)M.classList.remove("busy")}},600)};
 i&&i.addEventListener("input",run);c&&c.addEventListener("input",run);if(i&&i.value.trim())run()})()</script>${COPY_JS}`;
 }
-// A one-line command with a Copy button; \`live\` is the part that follows the typed username.
-const preHtml = (text, live) => `<div class="pre"><pre><code>${esc(text)}${live != null ? `<span data-path>${esc(live)}</span>` : ""}</code></pre><button type="button">Copy</button></div>`;
 
 const head = (active) => `<h1><a href="/" style="text-decoration:none">CreatorStats</a></h1><p class="sub">Developer docs</p>
 <nav class="dtabs" aria-label="Docs">
