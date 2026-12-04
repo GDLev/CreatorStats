@@ -192,7 +192,7 @@ ${pre(`{
 <tr><td><code>id</code></td><td>Modrinth slug or id, or the numeric CurseForge project id.</td></tr>
 <tr><td><code>twin</code></td><td>Optional. Id of the same project on the other platform, or <code>none</code> to leave it out.</td></tr>
 </tbody></table>
-${pre(`curl ${base}/project/modrinth/sodium`)}
+${pre(`curl ${base}/project/modrinth/better-mc-screenshots`)}
 <p>Each version in <code>latest_versions</code> has <code>name</code>, <code>downloads</code>, <code>date</code>, <code>minecraft</code>, <code>loaders</code>, <code>type</code> and <code>url</code>.</p>
 
 <h2>Caching</h2>
@@ -247,7 +247,7 @@ ${pre(`{
 <h2>Things to ask</h2>
 <ul><li>How many downloads does ${EXAMPLE_USER} have across Modrinth and CurseForge?</li>
 <li>Which of ${EXAMPLE_USER}'s projects is the most popular?</li>
-<li>How did the last five Sodium releases do on Modrinth?</li></ul>
+<li>How many downloads did the last five Better MC Screenshots versions get?</li></ul>
 
 <h2>Caching</h2>
 <p>The MCP server and the JSON API share one cache. ${cacheText}</p>
