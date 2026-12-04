@@ -43,6 +43,9 @@ code,pre{font-family:var(--mono);font-size:12.5px}
 .dtabs a:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 /* The whole docs column (title, tabs, text) is one reading width, centred, so both margins match. */
 .wrap.docs{max-width:700px}
+.dhead{margin:28px 0 18px;align-items:center}
+.dhead .ico{width:64px;height:64px;border-radius:16px}.dhead .ico svg{width:32px;height:32px;stroke-width:1.7}
+.dhead .uname{font-size:30px}
 .doc h2{font-size:20px;letter-spacing:-.015em;margin:36px 0 8px}
 .doc h3{font-size:15px;margin:24px 0 6px;font-family:var(--mono);font-weight:600;overflow-wrap:anywhere}
 .doc p,.doc li{color:color-mix(in srgb,var(--ink) 82%,var(--mute))}
@@ -98,9 +101,9 @@ const ICON_MCP = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2.5v5M
 export function devPanel(origin, example) {
   const d = example || FALLBACK, name = EXAMPLE_USER;
   const preJs = JSON.stringify({ d, name }).replace(/</g, "\\u003c");
-  return `<section class="mcp" aria-labelledby="mcp-h">
-<div class="mcp-text"><span class="ico">${ICON_MCP}</span>
-<h2 id="mcp-h">Ask Claude about any creator</h2>
+  return `<section class="mcp" aria-labelledby="mcp-h" data-hero="/docs/mcp">
+<div class="mcp-text"><span class="ico" data-hero-img>${ICON_MCP}</span>
+<h2 id="mcp-h" data-hero-title>Ask Claude about any creator</h2>
 <p>Add CreatorStats to Claude. Then just ask.</p>
 ${pre(`claude mcp add --transport http creatorstats ${origin}/mcp`)}
 <a class="doclink" href="/docs/mcp">How to set it up</a></div>
@@ -124,7 +127,12 @@ finally{if(ac===my)M.classList.remove("busy")}},600)};
 i&&i.addEventListener("input",run);c&&c.addEventListener("input",run);if(i&&i.value.trim())run()})()</script>${COPY_JS}`;
 }
 
-const head = (active) => `<h1><a href="/" style="text-decoration:none">CreatorStats</a></h1><p class="sub">Developer docs</p>
+// Docs header: icon and title in the same place as a project's header, so links that carry an icon and a
+// title (the home MCP block) fly into it the way a project row does.
+const ICON_API = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/></svg>`;
+const DOC_TITLES = { api: ["JSON API", ICON_API], mcp: ["Ask Claude about any creator", ICON_MCP] };
+const head = (active) => `<h1><a href="/" style="text-decoration:none">CreatorStats</a></h1>
+<div class="head dhead"><span class="ico">${DOC_TITLES[active][1]}</span><div><div class="uname">${DOC_TITLES[active][0]}</div></div></div>
 <nav class="dtabs" aria-label="Docs">
 <a href="/docs/api"${active === "api" ? ' aria-current="page"' : ""}>JSON API</a>
 <a href="/docs/mcp"${active === "mcp" ? ' aria-current="page"' : ""}>MCP server</a></nav>`;

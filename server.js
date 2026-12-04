@@ -416,7 +416,7 @@ h1{view-transition-name:brand}form{view-transition-name:search}.dtabs{view-trans
 html.vt-plain h1,html.vt-plain form,html.vt-plain .dtabs{view-transition-name:none}
 :root{view-transition-name:none}.wrap{view-transition-name:content}
 .uhead img{view-transition-name:avatar}.uhead .uname{view-transition-name:uname}
-.phead img{view-transition-name:hero}.phead .uname{view-transition-name:hero-title}
+.phead img,.dhead .ico{view-transition-name:hero}.phead .uname,.dhead .uname{view-transition-name:hero-title}
 ::view-transition-group(content){animation:none}
 /* Snapshots keep their real size, centred like the page column, so a narrower or wider page is never stretched. */
 ::view-transition-old(content),::view-transition-new(content){width:auto;height:auto;left:50%;translate:-50% 0}
@@ -434,9 +434,12 @@ html.nav-pending .wrap>:not(h1,form,footer,.dtabs){opacity:.45}
 const NAV_JS = `(() => {
   const H = document.documentElement, still = matchMedia("(prefers-reduced-motion: reduce)");
   const setName = (el, n) => el && (el.style.viewTransitionName = n);
-  const clear = () => document.querySelectorAll("li img,li .t").forEach(el => el.style.viewTransitionName = "");
-  const tag = li => { if (li) { setName(li.querySelector("img"), "hero"); setName(li.querySelector(".t"), "hero-title"); } };
-  const rowFor = path => [...document.querySelectorAll("a.pl")].find(a => a.pathname === path)?.closest("li");
+  const clear = () => document.querySelectorAll("li img,li .t,[data-hero-img],[data-hero-title]").forEach(el => el.style.viewTransitionName = "");
+  // Something on the page that stands for another page's header: a project row (its chart link points there)
+  // or a block marked data-hero="<path>" (the MCP block on the home page, for the MCP docs).
+  const tag = el => { if (el) { setName(el.querySelector("[data-hero-img],img"), "hero"); setName(el.querySelector("[data-hero-title],.t"), "hero-title"); } };
+  const rowFor = path => document.querySelector(\`[data-hero="\${CSS.escape(path)}"]\`) || [...document.querySelectorAll("a.pl")].find(a => a.pathname === path)?.closest("li");
+  const heroPage = p => p.startsWith("/p/") || p.startsWith("/docs/");
   const ours = u => u.origin === location.origin && /^\\/(u|p\\/|docs\\/|$)/.test(u.pathname) && !/\\.(png|webp|gif)$/.test(u.pathname);
   let cur = location.pathname, seq = 0, vt = null;
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
@@ -464,9 +467,9 @@ const NAV_JS = `(() => {
       if (push) history.pushState({ scroll: 0 }, "", final);
       scrollTo(0, push ? 0 : history.state?.scroll || 0);
       cur = to; window.initLists?.();
-      if (from.startsWith("/p/") && !to.startsWith("/p/")) tag(rowFor(from)); // project -> author: header lands back in its row
+      if (heroPage(from) && !heroPage(to)) tag(rowFor(from)); // project/docs -> back: the header lands back in its row or block
     };
-    if (!from.startsWith("/p/") && to.startsWith("/p/")) tag(rowFor(to)); // author -> project: this row flies into the header
+    if (!heroPage(from) && heroPage(to)) tag(rowFor(to)); // -> project/docs: this row or block flies into the header
     if (still.matches || document.hidden) return swap(); // hidden tabs never paint, so a transition would stall
     if (document.startViewTransition) {
       try {
