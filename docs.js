@@ -22,6 +22,16 @@ code,pre{font-family:var(--mono);font-size:12.5px}
   -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 96px),transparent calc(100% - 66px));mask-image:linear-gradient(to right,#000 calc(100% - 96px),transparent calc(100% - 66px))}
 .mcp .pre pre::-webkit-scrollbar{display:none}
 .mcp .pre button{top:50%;transform:translateY(-50%);opacity:1}
+.prov{display:flex;align-items:baseline;gap:10px;margin-top:2px;font-size:13px;color:var(--mute)}
+.prov span{font-weight:600;color:var(--ink)}
+.prov-btn{padding:0;border:0;background:none;font:inherit;font-size:13px;color:var(--mute);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;cursor:pointer}
+.prov-btn:hover,.prov-btn[aria-expanded="true"]{color:var(--ink);text-decoration-color:currentColor}
+.prov-btn:focus-visible,.prov-list button:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+.prov-list{display:flex;flex-wrap:wrap;gap:6px}
+.prov-list[hidden]{display:none}
+.prov-list button{padding:5px 11px;font:inherit;font-size:13px;font-weight:500;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer}
+.prov-list button:hover{color:var(--ink);border-color:color-mix(in srgb,var(--ink) 35%,var(--line))}
+.prov-list button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .doclink{font-size:14px;font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;text-decoration-thickness:2px;transition:text-decoration-color .15s}
 .doclink:hover{text-decoration-color:currentColor}
 .doclink:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:3px}
@@ -97,18 +107,42 @@ const ICON_MCP = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2.5v5M
 // Under the search form on the home page: the MCP server, with a live chat preview, then one quiet line
 // pointing developers at the API docs. Typing a username (and pausing) loads that creator into the chat;
 // the lookup is flagged as a preview so it is not counted in users.json.
+// Where to add the MCP server, for the "Change provider" picker on the home page. Each gives the line to copy
+// and one sentence saying where it goes.
+const PROVIDERS = [
+  { id: "claude-code", name: "Claude Code", say: "Add CreatorStats to Claude Code. Then just ask.", text: u => `claude mcp add --transport http creatorstats ${u}` },
+  { id: "claude", name: "Claude app", say: "In Claude, open Settings, then Connectors, and add a custom connector with this address.", text: u => u },
+  { id: "chatgpt", name: "ChatGPT", say: "In ChatGPT, turn on developer mode in Settings, then add a connector with this address.", text: u => u },
+  { id: "codex", name: "Codex", say: "Add CreatorStats to Codex. Then just ask.", text: u => `codex mcp add creatorstats --url ${u}` },
+  { id: "gemini", name: "Gemini CLI", say: "Add CreatorStats to Gemini CLI. Then just ask.", text: u => `gemini mcp add --transport http creatorstats ${u}` },
+  { id: "vscode", name: "VS Code", say: "Add CreatorStats to VS Code. Then just ask in Copilot chat.", text: u => `code --add-mcp '{"name":"creatorstats","type":"http","url":"${u}"}'` },
+  { id: "cursor", name: "Cursor", say: "Paste this into ~/.cursor/mcp.json. Then just ask.", text: u => `{"mcpServers":{"creatorstats":{"url":"${u}"}}}` },
+];
+const providersJs = () => `[${PROVIDERS.map(p => `{id:${JSON.stringify(p.id)},name:${JSON.stringify(p.name)},say:${JSON.stringify(p.say)},text:${p.text}}`).join(",")}]`.replace(/</g, "\\u003c");
+
 export function devPanel(origin, example) {
   const d = example || FALLBACK, name = EXAMPLE_USER;
   const preJs = JSON.stringify({ d, name }).replace(/</g, "\\u003c");
   return `<section class="mcp" aria-labelledby="mcp-h" data-hero="/docs/mcp">
 <div class="mcp-text"><span class="ico" data-hero-img>${ICON_MCP}</span>
 <h2 id="mcp-h" data-hero-title>Ask AI about any creator</h2>
-<p>Add CreatorStats to Claude. Then just ask.</p>
-${pre(`claude mcp add --transport http creatorstats ${origin}/mcp`)}
+<p data-prov-say>${esc(PROVIDERS[0].say)}</p>
+<div class="prov"><span data-prov-name>${esc(PROVIDERS[0].name)}</span><button type="button" class="prov-btn" aria-expanded="false" aria-controls="prov-list">Change provider</button></div>
+<div class="prov-list" id="prov-list" role="group" aria-label="Provider" hidden>${PROVIDERS.map((p, i) => `<button type="button" data-prov="${p.id}" aria-pressed="${i === 0}">${esc(p.name)}</button>`).join("")}</div>
+${pre(PROVIDERS[0].text(`${origin}/mcp`))}
 <a class="doclink" href="/docs/mcp">How to set it up</a></div>
 <div class="chat" aria-live="polite"><p class="q">How many downloads does <span data-name>${esc(name)}</span> have?</p>
 <div class="a" data-answer>${R.answer(d, name)}</div></div>
 </section>
+<script>(()=>{const M=document.querySelector(".mcp");if(!M)return;const url=${JSON.stringify(origin + "/mcp")},P=${providersJs()};
+const btn=M.querySelector(".prov-btn"),list=M.querySelector(".prov-list"),code=M.querySelector(".pre code");
+const pick=(id,save)=>{const p=P.find(x=>x.id===id)||P[0];code.textContent=p.text(url);M.querySelector("[data-prov-name]").textContent=p.name;
+M.querySelector("[data-prov-say]").textContent=p.say;list.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.prov===p.id));
+if(save)try{localStorage.setItem("cs-provider",p.id)}catch{}};
+btn.onclick=()=>{const open=list.hidden;list.hidden=!open;btn.setAttribute("aria-expanded",open);if(open)list.querySelector('[aria-pressed="true"]').focus()};
+list.onclick=e=>{const b=e.target.closest("button");if(!b)return;pick(b.dataset.prov,true);list.hidden=true;btn.setAttribute("aria-expanded","false");btn.focus()};
+list.onkeydown=e=>{if(e.key==="Escape"){list.hidden=true;btn.setAttribute("aria-expanded","false");btn.focus()}};
+try{const s=localStorage.getItem("cs-provider");s&&pick(s,false)}catch{}})()</script>
 <p class="devnote">Are you a dev? <a href="/docs/api">See the API docs here</a></p>
 <script>(()=>{const R=(${previewRender})(),ex=${preJs},M=document.querySelector(".mcp");if(!M)return;
 const q=s=>M.querySelector(s),i=document.querySelector('form input[name="name"]'),c=document.querySelector('form input[name="cf"]');
