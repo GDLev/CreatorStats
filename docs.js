@@ -9,7 +9,7 @@ export const DOCS_CSS = `
 :root{--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;--code:color-mix(in srgb,var(--ink) 5%,var(--card))}
 code,pre{font-family:var(--mono);font-size:12.5px}
 /* Home: one block for the MCP server under the search, and a quiet line for the API */
-.mcp{margin-top:32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:stretch;padding:24px;
+.mcp{position:relative;z-index:2;margin-top:32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:stretch;padding:24px;
   border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--card) 88%,transparent);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .mcp-text{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;min-width:0}
@@ -22,16 +22,25 @@ code,pre{font-family:var(--mono);font-size:12.5px}
   -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 96px),transparent calc(100% - 66px));mask-image:linear-gradient(to right,#000 calc(100% - 96px),transparent calc(100% - 66px))}
 .mcp .pre pre::-webkit-scrollbar{display:none}
 .mcp .pre button{top:50%;transform:translateY(-50%);opacity:1}
-.prov{display:flex;align-items:baseline;gap:10px;margin-top:2px;font-size:13px;color:var(--mute)}
+.prov{position:relative;display:flex;align-items:baseline;gap:10px;margin-top:2px;font-size:13px;color:var(--mute)}
 .prov span{font-weight:600;color:var(--ink)}
 .prov-btn{padding:0;border:0;background:none;font:inherit;font-size:13px;color:var(--mute);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;cursor:pointer}
 .prov-btn:hover,.prov-btn[aria-expanded="true"]{color:var(--ink);text-decoration-color:currentColor}
+.prov-btn:focus{outline:none}
 .prov-btn:focus-visible,.prov-list button:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
-.prov-list{display:flex;flex-wrap:wrap;gap:6px}
-.prov-list[hidden]{display:none}
-.prov-list button{padding:5px 11px;font:inherit;font-size:13px;font-weight:500;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer}
-.prov-list button:hover{color:var(--ink);border-color:color-mix(in srgb,var(--ink) 35%,var(--line))}
-.prov-list button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+/* The picker floats over the page, so nothing below it moves. It grows from the link that opened it. */
+.prov-list{position:absolute;z-index:20;top:calc(100% + 8px);left:0;width:200px;padding:5px;display:flex;flex-direction:column;
+  border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 12px 32px -8px rgb(0 0 0/.35),0 2px 6px rgb(0 0 0/.12);
+  opacity:0;visibility:hidden;transform:translateY(-4px) scale(.97);transform-origin:top left;
+  transition:opacity .14s ease,transform .14s ease,visibility 0s linear .14s}
+.prov-list.open{opacity:1;visibility:visible;transform:none;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.9,.3,1.2),visibility 0s}
+.prov-list button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:8px 10px;font:inherit;font-size:14px;font-weight:500;
+  text-align:left;border:0;border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+.prov-list button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.prov-list button:focus{outline:none}
+.prov-list svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.prov-list button[aria-pressed="true"] svg{opacity:1}
+@media (prefers-reduced-motion:reduce){.prov-list,.prov-list.open{transition:none}}
 .doclink{font-size:14px;font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;text-decoration-thickness:2px;transition:text-decoration-color .15s}
 .doclink:hover{text-decoration-color:currentColor}
 .doclink:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:3px}
@@ -127,8 +136,8 @@ export function devPanel(origin, example) {
 <div class="mcp-text"><span class="ico" data-hero-img>${ICON_MCP}</span>
 <h2 id="mcp-h" data-hero-title>Ask AI about any creator</h2>
 <p data-prov-say>${esc(PROVIDERS[0].say)}</p>
-<div class="prov"><span data-prov-name>${esc(PROVIDERS[0].name)}</span><button type="button" class="prov-btn" aria-expanded="false" aria-controls="prov-list">Change provider</button></div>
-<div class="prov-list" id="prov-list" role="group" aria-label="Provider" hidden>${PROVIDERS.map((p, i) => `<button type="button" data-prov="${p.id}" aria-pressed="${i === 0}">${esc(p.name)}</button>`).join("")}</div>
+<div class="prov"><span data-prov-name>${esc(PROVIDERS[0].name)}</span><button type="button" class="prov-btn" aria-expanded="false" aria-controls="prov-list">Change provider</button>
+<div class="prov-list" id="prov-list" role="group" aria-label="Provider" inert>${PROVIDERS.map((p, i) => `<button type="button" data-prov="${p.id}" aria-pressed="${i === 0}">${esc(p.name)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>`).join("")}</div></div>
 ${pre(PROVIDERS[0].text(`${origin}/mcp`))}
 <a class="doclink" href="/docs/mcp">How to set it up</a></div>
 <div class="chat" aria-live="polite"><p class="q">How many downloads does <span data-name>${esc(name)}</span> have?</p>
@@ -139,9 +148,15 @@ const btn=M.querySelector(".prov-btn"),list=M.querySelector(".prov-list"),code=M
 const pick=(id,save)=>{const p=P.find(x=>x.id===id)||P[0];code.textContent=p.text(url);M.querySelector("[data-prov-name]").textContent=p.name;
 M.querySelector("[data-prov-say]").textContent=p.say;list.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.prov===p.id));
 if(save)try{localStorage.setItem("cs-provider",p.id)}catch{}};
-btn.onclick=()=>{const open=list.hidden;list.hidden=!open;btn.setAttribute("aria-expanded",open);if(open)list.querySelector('[aria-pressed="true"]').focus()};
-list.onclick=e=>{const b=e.target.closest("button");if(!b)return;pick(b.dataset.prov,true);list.hidden=true;btn.setAttribute("aria-expanded","false");btn.focus()};
-list.onkeydown=e=>{if(e.key==="Escape"){list.hidden=true;btn.setAttribute("aria-expanded","false");btn.focus()}};
+const isOpen=()=>list.classList.contains("open");
+const close=kb=>{if(!isOpen())return;list.classList.remove("open");list.inert=true;btn.setAttribute("aria-expanded","false");if(kb)btn.focus()};
+const open=kb=>{list.inert=false;list.classList.add("open");btn.setAttribute("aria-expanded","true");if(kb)list.querySelector('[aria-pressed="true"]').focus()};
+btn.onclick=e=>isOpen()?close(e.detail===0):open(e.detail===0);
+list.onclick=e=>{const b=e.target.closest("button");if(!b)return;pick(b.dataset.prov,true);close(e.detail===0)};
+list.onkeydown=e=>{const bs=[...list.querySelectorAll("button")],i=bs.indexOf(document.activeElement);
+if(e.key==="Escape"){e.preventDefault();close(true)}else if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();bs[(i+(e.key==="ArrowDown"?1:bs.length-1))%bs.length].focus()}};
+const out=e=>{if(isOpen()&&!e.target.closest(".prov"))close(false)};document.addEventListener("pointerdown",out);
+M.addEventListener("focusout",e=>{if(isOpen()&&!(e.relatedTarget&&e.relatedTarget.closest(".prov")))close(false)});
 try{const s=localStorage.getItem("cs-provider");s&&pick(s,false)}catch{}})()</script>
 <p class="devnote">Are you a dev? <a href="/docs/api">See the API docs here</a></p>
 <script>(()=>{const R=(${previewRender})(),ex=${preJs},M=document.querySelector(".mcp");if(!M)return;
