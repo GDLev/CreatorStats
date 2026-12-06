@@ -34,6 +34,58 @@ setInterval(() => {
 
 export const cacheSize = () => cache.size;
 
+// ---------- Rate limits ----------
+// A token bucket per client and surface (API, MCP), in memory. Each bucket holds `limit` requests and refills
+// at `limit` per minute, so short bursts are fine and the long-run rate is `limit` a minute.
+export const RATE = {
+  api: Math.max(1, Number(process.env.RATE_API) || 60),
+  mcp: Math.max(1, Number(process.env.RATE_MCP) || 60),
+};
+const WINDOW = 60; // seconds to refill a bucket from empty
+const BUCKETS_MAX = 50000;
+const buckets = new Map();
+
+// The real client: Cloudflare puts it in CF-Connecting-IP; other proxies in X-Forwarded-For.
+export function clientIp(req) {
+  const cf = req.headers["cf-connecting-ip"];
+  if (cf) return String(cf).trim();
+  const xff = req.headers["x-forwarded-for"];
+  if (xff) return String(xff).split(",")[0].trim();
+  return req.socket.remoteAddress || "unknown";
+}
+
+// Takes `cost` tokens. Returns { ok, limit, remaining, reset, retryAfter } (seconds, whole).
+export function rateLimit(kind, req, cost = 1, now = Date.now()) {
+  const limit = RATE[kind], perSec = limit / WINDOW, key = kind + " " + clientIp(req);
+  let b = buckets.get(key);
+  if (!b) {
+    if (buckets.size >= BUCKETS_MAX) buckets.delete(buckets.keys().next().value);
+    b = { tokens: limit, t: now };
+  } else buckets.delete(key); // re-insert below, so the Map stays ordered by last use
+  b.tokens = Math.min(limit, b.tokens + (now - b.t) / 1000 * perSec); b.t = now;
+  cost = Math.min(cost, limit);
+  const ok = b.tokens >= cost;
+  if (ok) b.tokens -= cost;
+  buckets.set(key, b);
+  return {
+    ok, limit,
+    remaining: Math.floor(b.tokens),
+    reset: Math.ceil((limit - b.tokens) / perSec),
+    retryAfter: ok ? 0 : Math.max(1, Math.ceil((cost - b.tokens) / perSec)),
+  };
+}
+export const secs = n => `${n} second${n === 1 ? "" : "s"}`;
+export function rateHeaders(r) {
+  const h = { "X-RateLimit-Limit": String(r.limit), "X-RateLimit-Remaining": String(r.remaining), "X-RateLimit-Reset": String(r.reset) };
+  if (!r.ok) h["Retry-After"] = String(r.retryAfter);
+  return h;
+}
+// Drop buckets that have refilled: they hold nothing a fresh one would not.
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, b] of buckets) if (b.tokens + (now - b.t) / 1000 * (RATE[k.slice(0, 3)] / WINDOW) >= RATE[k.slice(0, 3)]) buckets.delete(k);
+}, 5 * 60 * 1000).unref();
+
 // The finished cached answer for a key, or null when there is none (yet). Never waits.
 function peek(key) {
   const e = cache.get(key);
@@ -152,15 +204,20 @@ export function createApi({ stats, projectPair, recordUser }) {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Accept, Mcp-Protocol-Version, Mcp-Session-Id, X-Preview",
-    "Access-Control-Expose-Headers": "X-Cache, Age",
+    "Access-Control-Expose-Headers": "X-Cache, Age, Retry-After, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset",
   };
   const json = (res, status, body, extra = {}) => {
-    res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", ...CORS, ...extra });
+    res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", ...CORS, ...(res.rl ? rateHeaders(res.rl) : {}), ...extra });
     res.end(JSON.stringify(body, null, 2));
   };
   const reply = (res, r) => json(res, r.status, r.body, r.maxAge != null
     ? { "Cache-Control": `public, max-age=${r.maxAge}`, "X-Cache": r.hit ? "HIT" : "MISS", Age: String(r.age) }
     : { "Cache-Control": "no-store" });
+
+  const tooMany = (res, rl, body) => {
+    res.rl = rl;
+    json(res, 429, body || { error: `Too many requests. Try again in ${secs(rl.retryAfter)}.`, retry_after: rl.retryAfter, limit_per_minute: rl.limit }, { "Cache-Control": "no-store" });
+  };
 
   // Returns true when it handled the request.
   async function handleApi(req, res, url) {
@@ -168,6 +225,9 @@ export function createApi({ stats, projectPair, recordUser }) {
     if (p !== "/api/v1" && !p.startsWith("/api/v1/")) return false;
     if (req.method === "OPTIONS") { res.writeHead(204, CORS); res.end(); return true; }
     if (req.method !== "GET" && req.method !== "HEAD") { json(res, 405, { error: "Use GET." }, { Allow: "GET, OPTIONS" }); return true; }
+    const rl = rateLimit("api", req);
+    if (!rl.ok) { tooMany(res, rl); return true; }
+    res.rl = rl;
     if (p === "/api/v1") {
       json(res, 200, {
         docs: "/docs/api",
@@ -274,9 +334,16 @@ export function createApi({ stats, projectPair, recordUser }) {
     let body;
     try { body = JSON.parse(await readBody(req)); }
     catch (e) { json(res, e.status || 400, rpcError(null, -32700, e.status ? "Request too large" : "Parse error")); return true; }
-    const batch = Array.isArray(body);
-    const out = (await Promise.all((batch ? body : [body]).map(rpc))).filter(Boolean);
-    if (!out.length) { res.writeHead(202, CORS); res.end(); return true; }
+    const batch = Array.isArray(body), msgs = batch ? body : [body];
+    const rl = rateLimit("mcp", req, Math.max(1, msgs.length));
+    if (!rl.ok) {
+      const err = m => rpcError(m && m.id, -32000, `Rate limit exceeded: ${rl.limit} messages a minute. Try again in ${secs(rl.retryAfter)}.`);
+      tooMany(res, rl, batch ? msgs.map(err) : err(body));
+      return true;
+    }
+    res.rl = rl;
+    const out = (await Promise.all(msgs.map(rpc))).filter(Boolean);
+    if (!out.length) { res.writeHead(202, { ...CORS, ...rateHeaders(rl) }); res.end(); return true; }
     json(res, 200, batch ? out : out[0], { "Cache-Control": "no-store" });
     return true;
   }

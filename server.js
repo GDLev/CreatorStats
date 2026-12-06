@@ -5,7 +5,7 @@ import fs, { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderCard } from "./og.js";
-import { createApi } from "./api.js";
+import { createApi, rateLimit, rateHeaders, secs } from "./api.js";
 import { DOCS_CSS, devPanel, apiDocs, mcpDocs, EXAMPLE_USER } from "./docs.js";
 
 const PORT = process.env.PORT || 3000;
@@ -814,6 +814,10 @@ http.createServer(async (req, res) => {
     }
 
     const m = url.pathname.match(/^\/u\/([^/]+)\/?$/);
+    if (!m && url.pathname.startsWith("/api/")) { // old JSON endpoint: same limit as /api/v1
+      const rl = rateLimit("api", req);
+      if (!rl.ok) { res.writeHead(429, { "Content-Type": "application/json", "Cache-Control": "no-store", ...rateHeaders(rl) }); return res.end(JSON.stringify({ error: `Too many requests. Try again in ${secs(rl.retryAfter)}.`, retry_after: rl.retryAfter, limit_per_minute: rl.limit }, null, 2)); }
+    }
     if (m || url.pathname.startsWith("/api/")) {
       const name = decodeURIComponent(m ? m[1] : url.pathname.slice(5)).slice(0, 64);
       const cf = (url.searchParams.get("cf") || name).slice(0, 64);

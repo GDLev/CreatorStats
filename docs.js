@@ -1,5 +1,5 @@
 // Home-page MCP block (plus a quiet link to the API docs), and the /docs/api, /docs/mcp pages.
-import { API_TTL } from "./api.js";
+import { API_TTL, RATE } from "./api.js";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const HOURS = API_TTL / 3600000;
@@ -248,6 +248,18 @@ ${pre(`curl ${base}/project/modrinth/better-mc-screenshots`)}
 <p>${cacheText}</p>
 <p>Every answer says when it was stored in <code>cache.cached_at</code> and when it will be looked up again in <code>cache.expires_at</code>. The same information is in the <code>X-Cache</code> (<code>HIT</code> or <code>MISS</code>), <code>Age</code> and <code>Cache-Control</code> headers.</p>
 
+<h2>Rate limits</h2>
+<p>Each client can make ${RATE.api} requests a minute. Short bursts are fine: the allowance refills steadily rather than all at once at the end of a minute. Over the limit, the API answers <code>429 Too Many Requests</code> with a <code>Retry-After</code> header giving the seconds to wait.</p>
+<p>Every answer carries <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code> and <code>X-RateLimit-Reset</code>, the seconds until the full allowance is back.</p>
+${pre(`HTTP/1.1 429 Too Many Requests
+Retry-After: 7
+
+{
+  "error": "Too many requests. Try again in 7 seconds.",
+  "retry_after": 7,
+  "limit_per_minute": ${RATE.api}
+}`)}
+
 <h2>Errors</h2>
 <p>Errors come back as <code>{ "error": "…" }</code> with a status code:</p>
 <ul><li><code>400</code> a parameter is missing or wrong.</li>
@@ -300,6 +312,9 @@ ${pre(`{
 
 <h2>Caching</h2>
 <p>The MCP server and the JSON API share one cache. ${cacheText}</p>
+
+<h2>Rate limits</h2>
+<p>Each client can send ${RATE.mcp} messages a minute; a batch counts each message in it. Over the limit, the server answers <code>429 Too Many Requests</code> with a <code>Retry-After</code> header and a JSON-RPC error saying how long to wait. The MCP server and the JSON API have separate limits.</p>
 
 <h2>Details</h2>
 <p>Streamable HTTP transport, stateless: every request is a JSON-RPC <code>POST</code> answered with plain JSON, with no session and no event stream. Supported protocol versions: 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05.</p>
