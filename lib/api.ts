@@ -8,7 +8,7 @@ export const API_TTL = 60 * 60 * 1000;
 const ERROR_TTL = 60 * 1000;
 const API_MAX = 5000; // entries; the oldest are dropped first
 const NAME_MAX = 64, REF_MAX = 80;
-export const EXAMPLE_USER = "GDLev";
+export { EXAMPLE_USER } from "./example";
 
 const PLATFORMS: Record<string, Platform> = { modrinth: "mr", mr: "mr", curseforge: "cf", cf: "cf" };
 const LONG: Record<Platform, string> = { mr: "modrinth", cf: "curseforge" };
