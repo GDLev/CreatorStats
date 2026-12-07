@@ -1,0 +1,74 @@
+// /u/<name>?cf=<curseforge name>: a creator's downloads and stars on Modrinth and CurseForge.
+// ?animated makes the Discord embed an animated WebP.
+import { cache } from "react";
+import { notFound } from "next/navigation";
+import type { Metadata, Viewport } from "next";
+import PlatformCard from "@/components/PlatformCard";
+import SearchForm from "@/components/SearchForm";
+import { SiteTitle, Tagline } from "@/components/SiteTitle";
+import { fmt } from "@/lib/format";
+import { creatorImageUrl, ogImage } from "@/lib/og";
+import { stats, type Stats } from "@/lib/platforms";
+import { query, queryString, segment, type SearchParams } from "@/lib/route";
+import { origin } from "@/lib/site";
+import { recordUser } from "@/lib/users";
+
+type Props = { params: Promise<{ name: string }>; searchParams: Promise<SearchParams> };
+
+async function read(props: Props) {
+  const name = segment((await props.params).name).slice(0, 64), sp = await props.searchParams;
+  return { name, cf: (query(sp, "cf") || name).slice(0, 64), animated: "animated" in sp, sp };
+}
+
+const load = cache((name: string, cf: string) => stats(name, cf)); // once per request: metadata and page share it
+// Nobody by that name on either platform, and both answered.
+const missing = (s: Stats) => !s.mr.found && !s.cf.found && !s.mr.error && !s.cf.error;
+
+export const viewport: Viewport = { themeColor: "#1bd96a" };
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { name, cf, animated, sp } = await read(props);
+  const s = await load(name, cf);
+  if (missing(s)) return { title: `${name} not found · CreatorStats`, openGraph: { siteName: "CreatorStats", title: `${name} · CreatorStats` }, robots: { index: false } };
+  const o = await origin(), img = creatorImageUrl(o, name, cf, animated);
+  return {
+    title: `${name} · CreatorStats`,
+    openGraph: {
+      siteName: "CreatorStats", type: "profile", title: `${name} · Modrinth & CurseForge stats`,
+      url: `${o}/u/${encodeURIComponent(name)}${queryString(sp)}`,
+      images: [{ url: img, type: animated ? "image/webp" : "image/png", width: 1200, height: 630, alt: `${name}'s Modrinth and CurseForge download and star stats` }],
+    },
+    twitter: { card: "summary_large_image", images: [img] },
+  };
+}
+
+export default async function Profile(props: Props) {
+  const { name, cf, animated } = await read(props);
+  const s = await load(name, cf);
+  recordUser(name, cf, s, "page");
+  if (missing(s)) notFound();
+  // Discord fetches the page first, then the image: start rendering the animation now so it's ready.
+  if (animated) ogImage(name, cf, true, (await origin()).replace(/^\w+:\/\//, "")).catch(() => {});
+  const avatar = s.mr.found ? s.mr.avatar : null;
+  return (
+    <>
+      <SiteTitle />
+      <Tagline />
+      <SearchForm name={name} cf={cf} />
+      <div className="head uhead">
+        {avatar && <img src={avatar} alt="" />}
+        <div>
+          <div className="uname">{name}</div>
+          <div className="totals">
+            <div className="grand"><b>{fmt(s.total)}</b>total downloads</div>
+            {s.stars != null && <div className="grand"><b>★ {fmt(s.stars)}</b>total stars</div>}
+          </div>
+        </div>
+      </div>
+      <div className="grid">
+        <PlatformCard platform="mr" d={s.mr} />
+        <PlatformCard platform="cf" d={s.cf} />
+      </div>
+    </>
+  );
+}
