@@ -1,0 +1,47 @@
+/* Home page: the MCP block under the search, its provider picker and chat preview, and the API note. */
+.mcp{position:relative;z-index:2;margin-top:32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:stretch;padding:24px;
+  border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--card) 88%,transparent);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mcp-text{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;min-width:0}
+.ico{display:grid;place-items:center;flex:none;aspect-ratio:1;width:38px;height:38px;border-radius:10px;background:var(--code);color:var(--ink)}
+.ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mcp h2{margin:4px 0 0;font-size:21px;line-height:1.25;letter-spacing:-.02em}
+.mcp-text p{margin:0;font-size:15px;line-height:1.5;color:var(--mute)}
+.mcp .pre{margin:4px 0 0;align-self:stretch}
+.mcp .pre pre{padding:9px 72px 9px 12px;white-space:pre;overflow-x:auto;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 96px),transparent calc(100% - 66px));mask-image:linear-gradient(to right,#000 calc(100% - 96px),transparent calc(100% - 66px))}
+.mcp .pre pre::-webkit-scrollbar{display:none}
+.mcp .pre button{top:50%;transform:translateY(-50%);opacity:1}
+.prov{position:relative;display:flex;align-items:baseline;gap:10px;margin-top:2px;font-size:13px;color:var(--mute)}
+.prov span{font-weight:600;color:var(--ink)}
+.prov-btn{padding:0;border:0;background:none;font:inherit;font-size:13px;color:var(--mute);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;cursor:pointer}
+.prov-btn:hover,.prov-btn[aria-expanded="true"]{color:var(--ink);text-decoration-color:currentColor}
+.prov-btn:focus{outline:none}
+.prov-btn:focus-visible,.prov-list button:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+/* The picker floats over the page, so nothing below it moves. It grows from the link that opened it. */
+.prov-list{position:absolute;z-index:20;top:calc(100% + 8px);left:0;width:200px;padding:5px;display:flex;flex-direction:column;
+  border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 12px 32px -8px rgb(0 0 0/.35),0 2px 6px rgb(0 0 0/.12);
+  opacity:0;visibility:hidden;transform:translateY(-4px) scale(.97);transform-origin:top left;
+  transition:opacity .14s ease,transform .14s ease,visibility 0s linear .14s}
+.prov-list.open{opacity:1;visibility:visible;transform:none;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.9,.3,1.2),visibility 0s}
+.prov-list button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:8px 10px;font:inherit;font-size:14px;font-weight:500;
+  text-align:left;border:0;border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+.prov-list button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.prov-list button:focus{outline:none}
+.prov-list svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.prov-list button[aria-pressed="true"] svg{opacity:1}
+@media (prefers-reduced-motion:reduce){.prov-list,.prov-list.open{transition:none}}
+.doclink{font-size:14px;font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;text-decoration-thickness:2px;transition:text-decoration-color .15s}
+.doclink:hover{text-decoration-color:currentColor}
+.doclink:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:3px}
+.chat{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:18px;min-width:0;min-height:100%;border-radius:12px;background:var(--code);transition:opacity .2s}
+.mcp.busy .chat{opacity:.5}
+.chat p{margin:0;font-size:15px;line-height:1.45}
+.chat .q,.chat .a p{max-width:90%;padding:9px 14px;border-radius:16px}
+.chat .q{align-self:flex-end;border-bottom-right-radius:5px;background:var(--ink);color:var(--bg)}
+.chat .a{display:flex}.chat .a p{border-bottom-left-radius:5px;background:var(--card);border:1px solid var(--line)}
+.chat .a b{font-size:17px;font-variant-numeric:tabular-nums}
+.devnote{margin:16px 0 0;font-size:12px;color:var(--mute);opacity:.6;transition:opacity .15s}
+.devnote:hover,.devnote:focus-within{opacity:1}
+.devnote a{color:var(--mute);text-underline-offset:3px}.devnote a:hover{color:var(--ink)}
+@media (max-width:720px){.mcp{grid-template-columns:1fr;gap:20px;padding:18px}}

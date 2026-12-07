@@ -1,0 +1,56 @@
+/* Profile and project pages: header, platform cards, project lists, version bars, the not-found card. */
+.head{display:flex;align-items:stretch;gap:18px;margin:36px 0 22px}.head img{width:92px;height:92px;flex:none;border-radius:18px;background:var(--line);object-fit:cover}
+.head>div{display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.uname{font-size:38px;font-weight:800;line-height:1.05;color:var(--ink);letter-spacing:-.03em;overflow-wrap:anywhere}
+.grand{font-size:13px;color:var(--mute)}.totals{display:flex;gap:28px;flex-wrap:wrap;column-gap:28px;row-gap:4px}.grand b{display:block;font-size:22px;line-height:1.2;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;border-top:4px solid var(--c)}
+.card.mr{--c:var(--mr);--k:var(--mr-ink)}.card.cf{--c:var(--cf);--k:var(--cf-ink)}
+.card h2{margin:0;font-size:14px;color:var(--k);text-transform:uppercase;letter-spacing:.06em}
+.card h2,.card h2 a{display:flex;align-items:center;gap:8px}.card h2 svg{width:18px;height:18px;flex:none;fill:currentColor}
+.big{font-size:32px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:6px 0 0}
+.meta{color:var(--mute);font-size:13px;margin-bottom:14px}
+ol{list-style:none;margin:0;padding:0}
+/* Scroll list. The native scrollbar is hidden in every browser (Firefox on Windows can't be restyled)
+   and replaced by a custom pill (.sb) drawn by LIST_JS; soft fades mark edges that still have content. */
+.lw{position:relative}
+.list{--ft:0px;--fb:0px;border-top:1px solid var(--line);max-height:200px;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 var(--ft),#000 calc(100% - var(--fb)),transparent);
+  mask-image:linear-gradient(to bottom,transparent,#000 var(--ft),#000 calc(100% - var(--fb)),transparent)}
+.list::-webkit-scrollbar{display:none}
+.list.fade-top{--ft:28px}.list.fade-bottom{--fb:36px}
+.list:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.sb{position:absolute;top:6px;bottom:6px;right:-12px;width:8px;opacity:0;transition:opacity .25s;touch-action:none}
+.sb[hidden]{display:none}
+.sb i{position:absolute;left:1px;right:1px;top:0;border-radius:99px;background:color-mix(in srgb,var(--c) 70%,transparent);
+  transition:left .15s,right .15s,background-color .15s;cursor:grab}
+.lw:hover .sb,.lw:focus-within .sb,.lw.scrolling .sb,.sb.drag{opacity:1}
+.sb:hover i,.sb.drag i{left:0;right:0;background:var(--c)}.sb.drag i{cursor:grabbing}
+.more{margin:0;padding:10px 0 2px;text-align:center;font-size:12px;color:var(--mute)}
+.copy{margin:20px 0 0;text-align:center}
+.copy button{all:unset;cursor:pointer;font-size:12px;color:var(--mute);opacity:.7;transition:opacity .15s}
+.copy button:hover,.copy button:focus-visible{opacity:1;text-decoration:underline}
+li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+li img{width:36px;height:36px;border-radius:8px;flex:none;background:var(--line)}li .n{flex:1;min-width:0}
+li .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;text-decoration:none}li .t:hover{text-decoration:underline}
+li .s{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.empty{color:var(--mute);font-size:14px;padding:12px 0}
+.pl{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:8px;color:var(--mute);opacity:.6;transition:opacity .15s,background-color .15s,color .15s}
+.pl svg{width:16px;height:16px;fill:currentColor}
+.pl:hover,.pl:focus-visible{opacity:1;color:var(--k);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.crumb{margin:28px 0 0;font-size:13px}.crumb a{color:var(--mute);text-decoration:none}.crumb a:hover{color:var(--ink);text-decoration:underline}
+.crumb+.head{margin-top:14px}.psum{margin:-6px 0 20px;font-size:14px}
+.vers{border-top:1px solid var(--line);margin-top:14px}
+.ver{gap:16px}.ver .s{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vbar{display:block;height:4px;margin-top:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.vbar i{display:block;height:100%;border-radius:inherit;background:var(--c)}
+.vd{min-width:72px;text-align:right;font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:-.01em;flex:none}
+.tag{text-transform:uppercase;font-size:10px;letter-spacing:.06em;font-weight:700;color:var(--k)}
+.nf{margin-top:36px;padding:28px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--card) 88%,transparent)}
+.nf-ico{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:color-mix(in srgb,var(--ink) 6%,var(--card));color:var(--mute)}
+.nf-ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.nf h2{margin:16px 0 6px;font-size:22px;letter-spacing:-.02em;overflow-wrap:anywhere}
+.nf p{margin:0;color:var(--mute);max-width:60ch}
+.nf-cf{margin-top:18px;padding:9px 16px;font-size:14px;background:transparent;color:var(--ink);border:1px solid var(--line)}
+.nf-cf:hover{border-color:color-mix(in srgb,var(--ink) 35%,var(--line))}

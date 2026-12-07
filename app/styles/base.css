@@ -1,0 +1,31 @@
+/* Colours, page column, search form. Light and dark follow the system setting. */
+:root{--bg:#f6f5f2;--card:#fff;--ink:#17161a;--mute:#6b6873;--line:#e4e1da;--mr:#1bd96a;--mr-ink:#0a7a3a;--cf:#f16436;--cf-ink:#b5401a;--focus:#3b5bdb}
+@media (prefers-color-scheme:dark){:root{--bg:#121115;--card:#1b1a1f;--ink:#efedf2;--mute:#9a96a3;--line:#2c2a32;--mr-ink:#4be38c;--cf-ink:#ff8a62}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter",system-ui,sans-serif}
+.wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:40px 16px 20px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+footer{margin-top:auto;padding-top:48px;text-align:center;font-size:12px;color:var(--mute);opacity:.7}
+.heart{display:inline-block;margin:0 1px}
+footer a{color:var(--ink);text-decoration:none;font-weight:600}footer a:hover{text-decoration:underline}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+body{background-image:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(--mr) 10%,transparent),transparent 60%),radial-gradient(1000px 600px at 110% 110%,color-mix(in srgb,var(--cf) 10%,transparent),transparent 60%);background-attachment:fixed;min-height:100vh}
+a{color:inherit}h1{font-size:28px;letter-spacing:-.02em;margin:0 0 4px}.sub{color:var(--mute);margin:0 0 24px}
+form{display:flex;gap:8px;flex-wrap:wrap}input{flex:1 1 220px;min-width:0;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+button:focus{outline:2px solid var(--focus);outline-offset:1px}
+input:focus{outline:none;border-color:color-mix(in srgb,var(--ink) 35%,var(--line))}
+button{font:inherit;font-weight:600;padding:10px 18px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);cursor:pointer}
+details{flex-basis:100%;color:var(--mute);font-size:12px;opacity:.55;transition:opacity .15s}
+details:hover,details[open],details:focus-within{opacity:1}
+summary{cursor:pointer;list-style:none;width:max-content}summary::-webkit-details-marker{display:none}
+summary:hover{text-decoration:underline}
+details input{margin-top:8px;width:100%;font-size:15px;line-height:1.5} /* same as the main name field; only the summary text around it is smaller */
+/* Controls are not text: clicking them should not start a selection. Body text stays selectable. */
+button,summary,.dtabs a,.prov-list,.prov-btn,.devnote a,.doclink{-webkit-user-select:none;user-select:none}
+
+/* Code blocks with a Copy button (components/CodeBlock.tsx) */
+:root{--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;--code:color-mix(in srgb,var(--ink) 5%,var(--card))}
+code,pre{font-family:var(--mono);font-size:12.5px}
+.pre{position:relative;margin:0 0 14px}
+.pre pre{margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:var(--code);overflow-x:auto;line-height:1.55;tab-size:2}
+.pre button{position:absolute;top:6px;right:6px;padding:4px 9px;font-size:12px;font-weight:600;border-radius:6px;background:var(--card);color:var(--mute);border:1px solid var(--line);opacity:0;transition:opacity .15s}
+.pre:hover button,.pre button:focus-visible,.pre button.done{opacity:1}
+@media (hover:none){.pre button{opacity:1}}
