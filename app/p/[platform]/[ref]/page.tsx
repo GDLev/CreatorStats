@@ -52,7 +52,13 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function ProjectPage(props: Props) {
   const { pl, ref, otherRef, animated, back } = await read(props);
   const pair = await load(pl, ref, otherRef), p = pair[pl];
-  if (!p.found && !p.error) notFound();
+  // No such project: proxy.ts sends this with a 404.
+  if (!p.found && !p.error) return (
+    <>
+      <p className="crumb"><NavLink href="/">← CreatorStats</NavLink></p>
+      <p className="empty">{`No ${LABEL[pl]} project “${ref}”.`}</p>
+    </>
+  );
   if (!p.found) return (
     <>
       <p className="crumb"><NavLink href="/">← CreatorStats</NavLink></p>

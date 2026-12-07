@@ -1,8 +1,8 @@
 // /u/<name>?cf=<curseforge name>: a creator's downloads and stars on Modrinth and CurseForge.
 // ?animated makes the Discord embed an animated WebP.
 import { cache } from "react";
-import { notFound } from "next/navigation";
 import type { Metadata, Viewport } from "next";
+import NotFoundView from "@/components/NotFoundView";
 import PlatformCard from "@/components/PlatformCard";
 import SearchForm from "@/components/SearchForm";
 import { SiteTitle, Tagline } from "@/components/SiteTitle";
@@ -46,7 +46,14 @@ export default async function Profile(props: Props) {
   const { name, cf, animated } = await read(props);
   const s = await load(name, cf);
   recordUser(name, cf, s, "page");
-  if (missing(s)) notFound();
+  // Nobody by that name: proxy.ts sends this with a 404.
+  if (missing(s)) return (
+    <>
+      <SiteTitle />
+      <Tagline />
+      <NotFoundView name={name} cf={cf} />
+    </>
+  );
   // Discord fetches the page first, then the image: start rendering the animation now so it's ready.
   if (animated) ogImage(name, cf, true, (await origin()).replace(/^\w+:\/\//, "")).catch(() => {});
   const avatar = s.mr.found ? s.mr.avatar : null;
