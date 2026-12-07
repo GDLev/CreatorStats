@@ -8,11 +8,12 @@ Built with Next.js (App Router) and React.
 ```bash
 npm install
 npm run dev      # http://localhost:3000, reloads on save
-npm run build && PORT=3387 npm start   # production
+npm run build && npm start   # production, on PORT from .env (default 3000)
 ```
 
 Settings go in `.env` (read by Next.js):
 
+- `PORT`: the port `npm start` listens on.
 - `CF_API_KEY`: CurseForge API key from console.curseforge.com. Without it, CurseForge star counts are missing.
 - `RATE_API`, `RATE_MCP`: requests a minute per client for the API and MCP server (default 60).
 - `USERS_FILE`: where to keep the checked-users log (default `data/users.json`).
