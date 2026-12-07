@@ -4,9 +4,8 @@
 import { useRouter } from "next/navigation";
 import { useTransition, type FormEvent } from "react";
 import { usePendingClass } from "./NavLink";
+import { profilePath } from "@/lib/paths";
 
-export const profilePath = (name: string, cf = "") =>
-  `/u/${encodeURIComponent(name)}${cf && cf !== name ? `?cf=${encodeURIComponent(cf)}` : ""}`;
 
 type Props = { name?: string; cf?: string; onChange?: (name: string, cf: string) => void };
 

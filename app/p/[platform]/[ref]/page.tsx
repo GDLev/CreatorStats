@@ -7,12 +7,12 @@ import type { Metadata, Viewport } from "next";
 import NavLink from "@/components/NavLink";
 import VersionCard from "@/components/VersionCard";
 import { HeroIcon, HeroTitle, projectHero } from "@/components/Hero";
-import { profilePath } from "@/components/SearchForm";
 import { fmt } from "@/lib/format";
 import { ogProjectImage, projectImageUrl } from "@/lib/og";
 import { LABEL, OTHER, projectPair, type Pair, type Platform } from "@/lib/platforms";
 import { query, queryString, segment, type SearchParams } from "@/lib/route";
 import { origin } from "@/lib/site";
+import { profilePath } from "@/lib/paths";
 
 type Props = { params: Promise<{ platform: string; ref: string }>; searchParams: Promise<SearchParams> };
 
