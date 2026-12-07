@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import NavLink from "@/components/NavLink";
 
-export const metadata: Metadata = { title: "Not found · CreatorStats" };
+export const metadata: Metadata = { title: "Not found" };
 
 export default function NotFound() {
   return (
