@@ -1,0 +1,21 @@
+/* Page-to-page animations (View Transitions, started by React when Next.js navigates).
+   The title, the search and the docs tabs stay put; the rest of the page fades out and slides in.
+   A creator's avatar and name morph from profile to profile. A project's icon and name fly from its row
+   into the project header and back, and the MCP block's icon and title into the MCP docs header: those
+   pairs are named in components/Hero.tsx and share the .hero-text class for their titles. */
+h1{view-transition-name:brand}form{view-transition-name:search}.dtabs{view-transition-name:doctabs}
+:root{view-transition-name:none}
+.uhead img{view-transition-name:avatar}.uhead .uname{view-transition-name:uname}
+::view-transition-group(content){animation:none}
+/* Snapshots keep their real size, centred like the page column, so a narrower or wider page is never stretched. */
+::view-transition-old(content),::view-transition-new(content){width:auto;height:auto;left:50%;translate:-50% 0}
+::view-transition-old(content){animation:vt-out .22s ease-in both}
+::view-transition-new(content){animation:vt-in .48s cubic-bezier(.2,.8,.2,1) .08s both}
+@keyframes vt-out{to{opacity:0;transform:translateY(-10px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(22px)}}
+::view-transition-group(*){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(uname),::view-transition-new(uname),::view-transition-old(.hero-text),::view-transition-new(.hero-text){height:100%;width:auto;object-fit:none;object-position:left center}
+/* While the next page loads, the current one dims (components/NavLink.tsx, components/SearchForm.tsx). */
+.wrap>:not(h1,form,footer,.dtabs){transition:opacity .25s}
+html.nav-pending .wrap>:not(h1,form,footer,.dtabs){opacity:.45}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
