@@ -15,6 +15,7 @@ Settings go in `.env` (read by Next.js):
 
 - `PORT`: the port `npm start` listens on.
 - `CF_API_KEY`: CurseForge API key from console.curseforge.com. Without it, CurseForge star counts are missing.
+  Next.js reads `$` in `.env` as a variable, so write every `$` in the key as `\$`.
 - `RATE_API`, `RATE_MCP`: requests a minute per client for the API and MCP server (default 60).
 - `USERS_FILE`: where to keep the checked-users log (default `data/users.json`).
 
