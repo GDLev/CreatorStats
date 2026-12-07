@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { shared } from "./store";
 
-const FILE = path.join(process.cwd(), "data", "views.txt");
+const FILE = path.join(/* turbopackIgnore: true */ process.cwd(), "data", "views.txt");
 
 const state = shared("views", () => {
   let count = 0;

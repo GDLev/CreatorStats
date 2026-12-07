@@ -10,7 +10,7 @@ type Entry = {
   modrinth?: boolean; curseforge?: boolean; downloads?: number; stars?: number | null;
 };
 
-const FILE = process.env.USERS_FILE || path.join(process.cwd(), "data", "users.json");
+const FILE = process.env.USERS_FILE || path.join(/* turbopackIgnore: true */ process.cwd(), "data", "users.json");
 
 const state = shared("users", () => {
   const users = new Map<string, Entry>(); // lowercased name -> entry
