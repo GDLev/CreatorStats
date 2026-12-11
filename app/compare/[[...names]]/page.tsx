@@ -30,9 +30,10 @@ export const viewport: Viewport = { themeColor: "#1bd96a" };
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { a, b, cfa, cfb } = await read(props);
   if (!a || !b) return { title: "Compare creators · CreatorStats" };
-  const o = await origin(), img = compareImageUrl(o, a, cfa, b, cfb);
   const [sa, sb] = await Promise.all([load(a, cfa), load(b, cfb)]);
   const na = displayName(sa, a), nb = displayName(sb, b);
+  const same = (cf: string, typed: string, shown: string) => (cf.toLowerCase() === typed.toLowerCase() ? shown : cf);
+  const o = await origin(), img = compareImageUrl(o, na, same(cfa, a, na), nb, same(cfb, b, nb));
   const title = `${na} vs ${nb}: Modrinth & CurseForge downloads`;
   return {
     title: `${na} vs ${nb} · CreatorStats`,

@@ -33,7 +33,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const { name, cf, animated, sp } = await read(props);
   const s = await load(name, cf);
   if (missing(s)) return { title: `${name} not found · CreatorStats`, openGraph: { siteName: "CreatorStats", title: `${name} · CreatorStats` }, robots: { index: false } };
-  const o = await origin(), img = creatorImageUrl(o, name, cf, animated), shown = displayName(s, name);
+  const o = await origin(), shown = displayName(s, name), img = creatorImageUrl(o, shown, cf.toLowerCase() === name.toLowerCase() ? shown : cf, animated);
   return {
     title: `${shown} · CreatorStats`,
     openGraph: {
