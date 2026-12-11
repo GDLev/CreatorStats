@@ -2,11 +2,14 @@
 // ?animated makes the Discord embed an animated WebP.
 import { cache } from "react";
 import type { Metadata, Viewport } from "next";
+import BadgeBlock from "@/components/BadgeBlock";
+import NavLink from "@/components/NavLink";
 import NotFoundView from "@/components/NotFoundView";
 import PlatformCard from "@/components/PlatformCard";
 import SearchForm from "@/components/SearchForm";
 import { SiteTitle, Tagline } from "@/components/SiteTitle";
 import { fmt } from "@/lib/format";
+import { comparePath, profilePath } from "@/lib/paths";
 import { creatorImageUrl, ogImage } from "@/lib/og";
 import { stats, type Stats } from "@/lib/platforms";
 import { query, queryString, segment, type SearchParams } from "@/lib/route";
@@ -56,7 +59,7 @@ export default async function Profile(props: Props) {
   );
   // Discord fetches the page first, then the image: start rendering the animation now so it's ready.
   if (animated) ogImage(name, cf, true, (await origin()).replace(/^\w+:\/\//, "")).catch(() => {});
-  const avatar = s.mr.found ? s.mr.avatar : null;
+  const avatar = s.mr.found ? s.mr.avatar : null, o = await origin();
   return (
     <>
       <SiteTitle />
@@ -76,6 +79,12 @@ export default async function Profile(props: Props) {
         <PlatformCard platform="mr" d={s.mr} />
         <PlatformCard platform="cf" d={s.cf} />
       </div>
+      <p className="cmp-link"><NavLink href={comparePath(name, cf)}>Compare {name} with another creator</NavLink></p>
+      <BadgeBlock
+        title="Show your downloads in a README"
+        src={`${o}/badge/${encodeURIComponent(name)}.svg${cf !== name ? `?cf=${encodeURIComponent(cf)}` : ""}`}
+        href={`${o}${profilePath(name, cf)}`} alt="Downloads"
+      />
     </>
   );
 }

@@ -4,6 +4,7 @@
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata, Viewport } from "next";
+import BadgeBlock from "@/components/BadgeBlock";
 import NavLink from "@/components/NavLink";
 import VersionCard from "@/components/VersionCard";
 import { HeroIcon, HeroTitle, projectHero } from "@/components/Hero";
@@ -79,6 +80,8 @@ export default async function ProjectPage(props: Props) {
   // Back to the profile this page was opened from; otherwise to the project author.
   const backHref = back ? profilePath(back.name, back.cf) : author && `/u/${encodeURIComponent(author)}`;
   const hero = projectHero(pl, ref);
+  const twin = pair[OTHER[pl]], twinQ = twin.found ? `?${OTHER[pl]}=${encodeURIComponent(twin.id)}` : "", o = await origin();
+  const badgeSrc = `${o}/badge/p/${pl}/${encodeURIComponent(p.id)}.svg${twinQ}`, pageHref = `${o}/p/${pl}/${encodeURIComponent(p.id)}${twinQ}`;
 
   return (
     <>
@@ -98,6 +101,7 @@ export default async function ProjectPage(props: Props) {
         <VersionCard platform="mr" p={mr} />
         <VersionCard platform="cf" p={cf} />
       </div>
+      <BadgeBlock title="Show this project's downloads in its README" src={badgeSrc} href={pageHref} alt="Downloads" />
     </>
   );
 }
