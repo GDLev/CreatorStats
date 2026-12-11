@@ -1,5 +1,5 @@
 // Discord / OpenGraph cards: a creator's or a project's stats drawn as a 1200x630 PNG, or an animated WebP.
-import { renderCard } from "./og-card.js";
+import { renderCard, renderCompareCard } from "./og-card.js";
 import { cached, CACHE_MS, stats, projectPair, OTHER, type Pair, type Platform } from "./platforms";
 import { shared } from "./store";
 
@@ -55,4 +55,20 @@ export function projectImageUrl(origin: string, platform: Platform, pair: Pair, 
   const p = pair[platform], other = OTHER[platform], o = pair[other];
   const q = new URLSearchParams({ [other]: o.found ? o.id : "none", v: String(version()) });
   return `${origin}/og/p/${platform}/${encodeURIComponent(p.found ? p.id : "")}.${animated ? "webp" : "png"}?${q}`;
+}
+
+// Compare card for /compare/A/B. A side nobody has on either platform shows "Not found".
+export const ogCompareImage = (a: string, cfa: string, b: string, cfb: string, host: string) =>
+  renderOnce(`ogc:${a.toLowerCase()}:${cfa.toLowerCase()}:${b.toLowerCase()}:${cfb.toLowerCase()}`, async () => {
+    const [sa, sb] = await Promise.all([stats(a, cfa), stats(b, cfb)]);
+    const found = (s: Awaited<ReturnType<typeof stats>>) => (s.mr.found || s.cf.found ? s : null);
+    return renderCompareCard({ name: a, s: found(sa) }, { name: b, s: found(sb) }, host);
+  });
+
+export function compareImageUrl(origin: string, a: string, cfa: string, b: string, cfb: string) {
+  const q = new URLSearchParams();
+  if (cfa && cfa !== a) q.set("cfa", cfa);
+  if (cfb && cfb !== b) q.set("cfb", cfb);
+  q.set("v", String(version()));
+  return `${origin}/og/compare/${encodeURIComponent(a)}/${encodeURIComponent(b)}.png?${q}`;
 }

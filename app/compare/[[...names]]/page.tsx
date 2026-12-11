@@ -11,6 +11,8 @@ import { comparePath, profilePath } from "@/lib/paths";
 import { LABEL, stats, type CreatorSide, type Stats } from "@/lib/platforms";
 import { query, segment, type SearchParams } from "@/lib/route";
 import { recordUser } from "@/lib/users";
+import { compareImageUrl } from "@/lib/og";
+import { origin } from "@/lib/site";
 
 type Props = { params: Promise<{ names?: string[] }>; searchParams: Promise<SearchParams> };
 
@@ -26,11 +28,17 @@ const missing = (s: Stats) => !s.mr.found && !s.cf.found;
 export const viewport: Viewport = { themeColor: "#1bd96a" };
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { a, b } = await read(props);
+  const { a, b, cfa, cfb } = await read(props);
   if (!a || !b) return { title: "Compare creators · CreatorStats" };
+  const o = await origin(), img = compareImageUrl(o, a, cfa, b, cfb);
+  const title = `${a} vs ${b}: Modrinth & CurseForge downloads`;
   return {
     title: `${a} vs ${b} · CreatorStats`,
-    openGraph: { siteName: "CreatorStats", title: `${a} vs ${b}: Modrinth & CurseForge downloads` },
+    openGraph: {
+      siteName: "CreatorStats", title, url: `${o}${comparePath(a, cfa, b, cfb)}`,
+      images: [{ url: img, type: "image/png", width: 1200, height: 630, alt: `${a} and ${b} compared: downloads on Modrinth and CurseForge` }],
+    },
+    twitter: { card: "summary_large_image", title, images: [img] },
     robots: { index: false },
   };
 }
