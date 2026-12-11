@@ -1,13 +1,14 @@
-// Top of /docs/api and /docs/mcp: the site title, an icon and title in the same place as a project header (so
+// Top of /docs/api, /docs/mcp and /docs/badges: the site title, an icon and title in the same place as a project header (so
 // the home MCP block flies into it), and the tabs.
 import NavLink from "./NavLink";
 import { SiteTitle } from "./SiteTitle";
-import { ApiIcon, McpIcon } from "./icons";
+import { ApiIcon, BadgeIcon, McpIcon } from "./icons";
 import { DOCS_HERO, HeroIcon, HeroTitle } from "./Hero";
 
 const PAGES = {
   api: { title: "JSON API", tab: "JSON API", icon: <ApiIcon /> },
   mcp: { title: "Ask AI about any creator", tab: "MCP server", icon: <McpIcon /> },
+  badges: { title: "Badges", tab: "Badges", icon: <BadgeIcon /> },
 };
 
 export default function DocsHeader({ active }: { active: keyof typeof PAGES }) {

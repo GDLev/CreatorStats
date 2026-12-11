@@ -19,7 +19,7 @@ summary{cursor:pointer;list-style:none;width:max-content}summary::-webkit-detail
 summary:hover{text-decoration:underline}
 details input{margin-top:8px;width:100%;font-size:15px;line-height:1.5} /* same as the main name field; only the summary text around it is smaller */
 /* Controls are not text: clicking them should not start a selection. Body text stays selectable. */
-button,summary,.cmp-vs,.dtabs a,.prov-list,.prov-btn,.devnote a,.doclink{-webkit-user-select:none;user-select:none}
+button,summary,.cmp-vs,.be-label,.dtabs a,.prov-list,.prov-btn,.devnote a,.doclink{-webkit-user-select:none;user-select:none}
 
 /* Code blocks with a Copy button (components/CodeBlock.tsx) */
 :root{--mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;--code:color-mix(in srgb,var(--ink) 5%,var(--card))}

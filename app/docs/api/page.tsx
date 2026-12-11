@@ -2,6 +2,7 @@
 import type { Metadata, Viewport } from "next";
 import CodeBlock from "@/components/CodeBlock";
 import DocsHeader, { cacheText } from "@/components/DocsHeader";
+import NavLink from "@/components/NavLink";
 import { API_TTL } from "@/lib/api";
 import { EXAMPLE_USER } from "@/lib/example";
 import { RATE } from "@/lib/rate-limit";
@@ -56,7 +57,7 @@ Retry-After: 7
 }`;
 
 export default async function ApiDocs() {
-  const o = await origin(), base = `${o}/api/v1`;
+  const base = `${await origin()}/api/v1`;
   return (
     <>
       <DocsHeader active="api" />
@@ -90,24 +91,7 @@ export default async function ApiDocs() {
         <CodeBlock code={`curl ${base}/project/modrinth/better-mc-screenshots`} />
         <p>Each version in <code>latest_versions</code> has <code>name</code>, <code>downloads</code>, <code>date</code>, <code>minecraft</code>, <code>loaders</code>, <code>type</code> and <code>url</code>.</p>
 
-        <h2 id="badges">Badges</h2>
-        <p>SVG badges with the same numbers, for a README or a mod page. They read through the same one-hour cache. A name nobody has gives a grey <code>not found</code> badge rather than a broken image.</p>
-        <h3><span className="method">GET</span>/badge/{"{username}"}.svg</h3>
-        <p>A creator&apos;s downloads on both platforms. Add <code>?platform=modrinth</code> or <code>?platform=curseforge</code> for one platform only, and <code>?cf=</code> when the CurseForge name differs.</p>
-        <p><img src={`${o}/badge/${EXAMPLE_USER}.svg`} alt={`${EXAMPLE_USER} downloads badge`} height={20} /></p>
-        <CodeBlock code={`[![Downloads](${o}/badge/${EXAMPLE_USER}.svg)](${o}/u/${EXAMPLE_USER})`} />
-        <h3><span className="method">GET</span>/badge/p/{"{mr|cf}"}/{"{id}"}.svg</h3>
-        <p>One project&apos;s downloads. Name its twin on the other platform to add both together: <code>?cf=</code> with the CurseForge id on a Modrinth project, <code>?mr=</code> with the Modrinth slug on a CurseForge one. Every project page shows the finished badge.</p>
-        <p><img src={`${o}/badge/p/mr/better-mc-screenshots.svg`} alt="Better MC Screenshots downloads badge" height={20} /></p>
-        <table className="params">
-          <thead><tr><th>Option</th><th>Description</th></tr></thead>
-          <tbody>
-            <tr><td><code>metric</code></td><td><code>downloads</code> (default) or <code>stars</code>.</td></tr>
-            <tr><td><code>format</code></td><td><code>full</code> for the whole number (117,183) instead of the short one (117k).</td></tr>
-            <tr><td><code>style</code></td><td><code>flat</code> (default) or <code>flat-square</code>.</td></tr>
-            <tr><td><code>label</code></td><td>Text on the left, up to 40 characters. Default: <code>downloads</code> or <code>stars</code>.</td></tr>
-          </tbody>
-        </table>
+        <p>The same numbers as README badges, with an editor, are on the <NavLink href="/docs/badges">Badges</NavLink> tab.</p>
 
         <h2>Caching</h2>
         <p>{cacheText(API_TTL / 3600000)}</p>
