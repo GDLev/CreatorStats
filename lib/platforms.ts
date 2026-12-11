@@ -63,11 +63,34 @@ async function mapLimit<T, R>(items: T[], limit: number, fn: (x: T) => Promise<R
 const sumStars = (list: { stars: number | null }[]) => list.some(p => p.stars != null) ? list.reduce((s, p) => s + (p.stars || 0), 0) : null;
 
 // ---------- Modrinth ----------
+// Modrinth lists every project a user is a team member of. Only the ones they own count: their own projects
+// (they are the team's owner) and projects of an organization they own. Teams and organizations are fetched in
+// batches; if that fails, every listed project counts, as before.
+const ids = (xs: string[]) => encodeURIComponent(JSON.stringify(xs));
+async function batches<T>(list: string[], url: (q: string) => string): Promise<T[]> {
+  const out: T[] = [];
+  for (let i = 0; i < list.length; i += 100) out.push(...((await getJSON(url(ids(list.slice(i, i + 100))))) || []));
+  return out;
+}
+async function ownedByUser(userId: string, projects: { team: string; organization?: string | null }[]) {
+  const teamIds = [...new Set(projects.filter(p => !p.organization).map(p => p.team))];
+  const orgIds = [...new Set(projects.filter(p => p.organization).map(p => p.organization as string))];
+  const [teams, orgs] = await Promise.all([
+    batches<{ team_id: string; is_owner?: boolean; user: { id: string } }[]>(teamIds, q => `https://api.modrinth.com/v3/teams?ids=${q}`),
+    batches<{ id: string; members?: { is_owner?: boolean; user: { id: string } }[] }>(orgIds, q => `https://api.modrinth.com/v3/organizations?ids=${q}`),
+  ]);
+  const ownedTeams = new Set(teams.map(t => t.find(m => m.is_owner)).filter(m => m?.user.id === userId).map(m => m.team_id));
+  const ownedOrgs = new Set(orgs.filter(o => o.members?.some(m => m.is_owner && m.user.id === userId)).map(o => o.id));
+  return (p: { team: string; organization?: string | null }) => (p.organization ? ownedOrgs.has(p.organization) : ownedTeams.has(p.team));
+}
+
 async function modrinth(username: string): Promise<CreatorSide> {
   const enc = encodeURIComponent(username);
   const user = await getJSON(`https://api.modrinth.com/v2/user/${enc}`);
   if (!user) return { found: false };
-  const projects = (await getJSON(`https://api.modrinth.com/v2/user/${enc}/projects`)) || [];
+  let projects = (await getJSON(`https://api.modrinth.com/v2/user/${enc}/projects`)) || [];
+  const owns = await ownedByUser(user.id, projects).catch(() => null);
+  if (owns) projects = projects.filter(owns);
   const list: ProjectRow[] = projects.map(p => ({
     name: p.title, url: `https://modrinth.com/${p.project_type}/${p.slug}`,
     ref: p.slug, page: `/p/mr/${encodeURIComponent(p.slug)}`, icon: p.icon_url, downloads: p.downloads, stars: p.followers,
@@ -87,19 +110,29 @@ async function modrinth(username: string): Promise<CreatorSide> {
 async function curseforge(username: string): Promise<CreatorSide> {
   const author = await getJSON(`https://api.cfwidget.com/author/search/${encodeURIComponent(username)}`).catch(() => null);
   if (!author || author.error || !author.id) return { found: false };
-  const ids: number[] = (author.projects || []).map(p => p.id);
+  const projectIds: number[] = (author.projects || []).map(p => p.id);
   const key = cfKey();
+  // CFWidget lists every project the member worked on. Only the ones they own count: the owner is the first
+  // author on CurseForge.
+  const own = (first: { id?: number; username?: string; name?: string } | undefined) =>
+    !first || first.id === author.id || (first.username || first.name || "").toLowerCase() === String(author.username).toLowerCase();
   let list: ProjectRow[] = [];
-  if (key && ids.length) {
+  let total = projectIds.length;
+  if (key && projectIds.length) {
     const res = await getJSON("https://api.curseforge.com/v1/mods", { "x-api-key": key, "Content-Type": "application/json" },
-      { method: "POST", body: JSON.stringify({ modIds: ids }) });
-    list = (res?.data || []).map(m => ({
+      { method: "POST", body: JSON.stringify({ modIds: projectIds }) });
+    const mods = res?.data || [];
+    const owned = mods.filter(m => own(m.authors?.[0]));
+    total -= mods.length - owned.length;
+    list = owned.map(m => ({
       name: m.name, url: m.links?.websiteUrl, icon: m.logo?.thumbnailUrl, ref: String(m.id), page: `/p/cf/${m.id}`,
       downloads: m.downloadCount, stars: m.favoriteCount ?? null, // thumbsUpCount is always 0; favoriteCount is the star shown on the site
     }));
   } else {
-    const rows = await mapLimit(ids, 8, id => getJSON(`https://api.cfwidget.com/${id}`).catch(() => null));
-    list = rows.filter(r => r && !r.error && r.downloads).map(r => ({
+    const rows = await mapLimit(projectIds, 8, id => getJSON(`https://api.cfwidget.com/${id}`).catch(() => null));
+    const notOwned = rows.filter(r => r && !r.error && !own(r.members?.[0])).length;
+    total -= notOwned;
+    list = rows.filter(r => r && !r.error && r.downloads && own(r.members?.[0])).map(r => ({
       name: r.title, url: r.urls?.curseforge, icon: r.thumbnail, ref: String(r.id), page: `/p/cf/${r.id}`,
       downloads: r.downloads.total, stars: null,
     }));
@@ -109,7 +142,7 @@ async function curseforge(username: string): Promise<CreatorSide> {
     found: true, username: author.username, avatar: null,
     profile: `https://www.curseforge.com/members/${encodeURIComponent(author.username.toLowerCase())}/projects`,
     total: list.reduce((s, p) => s + (p.downloads || 0), 0), stars: sumStars(list), count: list.length,
-    all: list.map(p => ({ name: p.name, ref: p.ref })), top, starLabel: "stars", partial: list.length < ids.length,
+    all: list.map(p => ({ name: p.name, ref: p.ref })), top, starLabel: "stars", partial: list.length < total,
   };
 }
 
