@@ -11,7 +11,7 @@ import { SiteTitle, Tagline } from "@/components/SiteTitle";
 import { fmt } from "@/lib/format";
 import { comparePath, profilePath } from "@/lib/paths";
 import { creatorImageUrl, ogImage } from "@/lib/og";
-import { stats, type Stats } from "@/lib/platforms";
+import { displayName, stats, type Stats } from "@/lib/platforms";
 import { query, queryString, segment, type SearchParams } from "@/lib/route";
 import { origin } from "@/lib/site";
 import { recordUser } from "@/lib/users";
@@ -33,13 +33,13 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const { name, cf, animated, sp } = await read(props);
   const s = await load(name, cf);
   if (missing(s)) return { title: `${name} not found · CreatorStats`, openGraph: { siteName: "CreatorStats", title: `${name} · CreatorStats` }, robots: { index: false } };
-  const o = await origin(), img = creatorImageUrl(o, name, cf, animated);
+  const o = await origin(), img = creatorImageUrl(o, name, cf, animated), shown = displayName(s, name);
   return {
-    title: `${name} · CreatorStats`,
+    title: `${shown} · CreatorStats`,
     openGraph: {
-      siteName: "CreatorStats", type: "profile", title: `${name} · Modrinth & CurseForge stats`,
+      siteName: "CreatorStats", type: "profile", title: `${shown} · Modrinth & CurseForge stats`,
       url: `${o}/u/${encodeURIComponent(name)}${queryString(sp)}`,
-      images: [{ url: img, type: animated ? "image/webp" : "image/png", width: 1200, height: 630, alt: `${name}'s Modrinth and CurseForge download and star stats` }],
+      images: [{ url: img, type: animated ? "image/webp" : "image/png", width: 1200, height: 630, alt: `${shown}'s Modrinth and CurseForge download and star stats` }],
     },
     twitter: { card: "summary_large_image", images: [img] },
   };
@@ -68,7 +68,7 @@ export default async function Profile(props: Props) {
       <div className="head uhead">
         {avatar && <img src={avatar} alt="" />}
         <div>
-          <div className="uname">{name}</div>
+          <div className="uname">{displayName(s, name)}</div>
           <div className="totals">
             <div className="grand"><b>{fmt(s.total)}</b>total downloads</div>
             {s.stars != null && <div className="grand"><b>★ {fmt(s.stars)}</b>total stars</div>}

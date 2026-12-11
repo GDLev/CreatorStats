@@ -1,7 +1,7 @@
 // What the JSON API (/api/v1) and the MCP server (/mcp) answer. Both read through one in-memory cache: an answer
 // is kept for an hour, an answer where Modrinth or CurseForge could not be reached for a minute.
 import { shared } from "./store";
-import { stats, projectPair, type CreatorSide, type ProjectSide, type Platform, LABEL } from "./platforms";
+import { stats, projectPair, type CreatorSide, type ProjectSide, type Platform, LABEL, displayName } from "./platforms";
 import { recordUser } from "./users";
 
 export const API_TTL = 60 * 60 * 1000;
@@ -86,7 +86,7 @@ export async function creator(username: unknown, cfName: unknown, { record = tru
     return {
       status: 200, transient, s,
       body: {
-        username: name, curseforge_username: cf, total_downloads: s.total, total_stars: s.stars,
+        username: displayName(s, name), curseforge_username: s.cf.found ? s.cf.username : cf, total_downloads: s.total, total_stars: s.stars,
         modrinth: creatorSide(s.mr), curseforge: creatorSide(s.cf),
         page_url: `/u/${encodeURIComponent(name)}${cf !== name ? `?cf=${encodeURIComponent(cf)}` : ""}`,
       },

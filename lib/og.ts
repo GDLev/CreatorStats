@@ -1,6 +1,6 @@
 // Discord / OpenGraph cards: a creator's or a project's stats drawn as a 1200x630 PNG, or an animated WebP.
 import { renderCard, renderCompareCard } from "./og-card.js";
-import { cached, CACHE_MS, stats, projectPair, OTHER, type Pair, type Platform } from "./platforms";
+import { cached, CACHE_MS, displayName, stats, projectPair, OTHER, type Pair, type Platform } from "./platforms";
 import { shared } from "./store";
 
 // Concurrent requests for the same card share one render.
@@ -14,7 +14,7 @@ function renderOnce(key: string, fn: () => Promise<Buffer>) {
 
 export const ogImage = (name: string, cf: string, animated: boolean, host: string) =>
   renderOnce(`og:${animated ? "webp" : "png"}:${name.toLowerCase()}:${cf.toLowerCase()}`,
-    async () => renderCard(name, await stats(name, cf), host, { animated }));
+    async () => { const s = await stats(name, cf); return renderCard(displayName(s, name), s, host, { animated }); });
 
 // Project pair -> the data shape renderCard draws: version rows instead of project rows.
 function projectCardData(pair: Pair) {
@@ -62,7 +62,7 @@ export const ogCompareImage = (a: string, cfa: string, b: string, cfb: string, h
   renderOnce(`ogc:${a.toLowerCase()}:${cfa.toLowerCase()}:${b.toLowerCase()}:${cfb.toLowerCase()}`, async () => {
     const [sa, sb] = await Promise.all([stats(a, cfa), stats(b, cfb)]);
     const found = (s: Awaited<ReturnType<typeof stats>>) => (s.mr.found || s.cf.found ? s : null);
-    return renderCompareCard({ name: a, s: found(sa) }, { name: b, s: found(sb) }, host);
+    return renderCompareCard({ name: displayName(sa, a), s: found(sa) }, { name: displayName(sb, b), s: found(sb) }, host);
   });
 
 export function compareImageUrl(origin: string, a: string, cfa: string, b: string, cfb: string) {

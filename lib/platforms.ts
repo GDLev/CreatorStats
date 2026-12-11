@@ -34,6 +34,9 @@ export type ProjectSide =
 export type Stats = { mr: CreatorSide; cf: CreatorSide; total: number; stars: number | null };
 export type Pair = Record<Platform, ProjectSide>;
 
+// The name as the creator spells it on Modrinth (else CurseForge), whatever case it was typed in.
+export const displayName = (s: Stats, typed: string) => (s.mr.found ? s.mr.username : s.cf.found ? s.cf.username : typed);
+
 const cache = shared("platformCache", () => new Map<string, { t: number; v: unknown }>());
 export async function cached<T>(key: string, fn: () => Promise<T>): Promise<T> {
   const hit = cache.get(key);

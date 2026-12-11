@@ -8,7 +8,7 @@ import NavLink from "@/components/NavLink";
 import { SiteTitle } from "@/components/SiteTitle";
 import { fmt } from "@/lib/format";
 import { comparePath, profilePath } from "@/lib/paths";
-import { LABEL, stats, type CreatorSide, type Stats } from "@/lib/platforms";
+import { displayName, LABEL, stats, type CreatorSide, type Stats } from "@/lib/platforms";
 import { query, segment, type SearchParams } from "@/lib/route";
 import { recordUser } from "@/lib/users";
 import { compareImageUrl } from "@/lib/og";
@@ -31,12 +31,14 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const { a, b, cfa, cfb } = await read(props);
   if (!a || !b) return { title: "Compare creators · CreatorStats" };
   const o = await origin(), img = compareImageUrl(o, a, cfa, b, cfb);
-  const title = `${a} vs ${b}: Modrinth & CurseForge downloads`;
+  const [sa, sb] = await Promise.all([load(a, cfa), load(b, cfb)]);
+  const na = displayName(sa, a), nb = displayName(sb, b);
+  const title = `${na} vs ${nb}: Modrinth & CurseForge downloads`;
   return {
-    title: `${a} vs ${b} · CreatorStats`,
+    title: `${na} vs ${nb} · CreatorStats`,
     openGraph: {
       siteName: "CreatorStats", title, url: `${o}${comparePath(a, cfa, b, cfb)}`,
-      images: [{ url: img, type: "image/png", width: 1200, height: 630, alt: `${a} and ${b} compared: downloads on Modrinth and CurseForge` }],
+      images: [{ url: img, type: "image/png", width: 1200, height: 630, alt: `${na} and ${nb} compared: downloads on Modrinth and CurseForge` }],
     },
     twitter: { card: "summary_large_image", title, images: [img] },
     robots: { index: false },
@@ -55,6 +57,9 @@ const sum = (x: number | null, y: number | null) => (x == null && y == null ? nu
 
 function Person({ name, cf, s, k }: { name: string; cf: string; s: Stats; k: "a" | "b" }) {
   const avatar = s.mr.found ? s.mr.avatar : null;
+  const typed = name;
+  name = displayName(s, name);
+  if (cf.toLowerCase() === typed.toLowerCase()) cf = ""; // same name on CurseForge: no ?cf= in the link
   return (
     <div className={`cmp-who ${k}`}>
       {avatar ? <img src={avatar} alt="" /> : <span className="cmp-ph" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>}
@@ -83,6 +88,7 @@ export default async function Compare(props: Props) {
 
   const [sa, sb] = await Promise.all([load(a, cfa), load(b, cfb)]);
   for (const [n, c, s] of [[a, cfa, sa], [b, cfb, sb]] as const) if (!missing(s)) recordUser(n, c, s, "page");
+  const na = displayName(sa, a), nb = displayName(sb, b);
 
   const rows: Row[] = [
     { label: "Total downloads", a: missing(sa) ? null : sa.total, b: missing(sb) ? null : sb.total },
@@ -108,7 +114,7 @@ export default async function Compare(props: Props) {
           <Person name={b} cf={cfb} s={sb} k="b" />
         </div>
         {ta > 0 && tb > 0 && (
-          <div className="cmp-bar" role="img" aria-label={`${a} has ${pct(share)} of the downloads, ${b} ${pct(1 - share)}`}>
+          <div className="cmp-bar" role="img" aria-label={`${na} has ${pct(share)} of the downloads, ${nb} ${pct(1 - share)}`}>
             <i className="a" style={{ flexGrow: share }} />
             <i className="b" style={{ flexGrow: 1 - share }} />
           </div>
@@ -117,7 +123,7 @@ export default async function Compare(props: Props) {
           <div className="cmp-pct" aria-hidden="true"><span>{pct(share)}</span><span>{pct(1 - share)}</span></div>
         )}
         <table className="cmp-table">
-          <thead><tr><th scope="col"><span className="vh">Stat</span></th><th scope="col">{a}</th><th scope="col">{b}</th></tr></thead>
+          <thead><tr><th scope="col"><span className="vh">Stat</span></th><th scope="col">{na}</th><th scope="col">{nb}</th></tr></thead>
           <tbody>
             {rows.map(r => {
               const l = lead(r);

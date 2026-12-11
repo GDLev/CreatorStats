@@ -25,7 +25,8 @@ export default function HomeHero({ origin, example }: { origin: string; example:
       try {
         const r = await fetch(`/api/v1/creator/${encodeURIComponent(name)}${cf && cf !== name ? `?cf=${encodeURIComponent(cf)}` : ""}`,
           { headers: { "X-Preview": "1" }, signal: my.signal });
-        setShown({ d: { status: r.status, body: await r.json() }, name });
+        const body = await r.json();
+        setShown({ d: { status: r.status, body }, name: (r.ok && body.username) || name }); // as spelled on Modrinth/CurseForge
       } catch (e) {
         if (e.name !== "AbortError") setShown({ d: { status: 502, body: {} }, name });
       } finally {
