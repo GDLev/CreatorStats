@@ -54,10 +54,23 @@ li .s{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .nf p{margin:0;color:var(--mute);max-width:60ch}
 .nf-cf{margin-top:18px;padding:9px 16px;font-size:14px;background:transparent;color:var(--ink);border:1px solid var(--line)}
 .nf-cf:hover{border-color:color-mix(in srgb,var(--ink) 35%,var(--line))}
-/* README badge on profile and project pages: the badge, a copy button, a link to the editor */
-.bdg{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:28px}
-.bdg img{display:block;height:20px}
-.bdg-copy{padding:5px 11px;font-size:13px;background:transparent;color:var(--ink);border:1px solid var(--line)}
-.bdg-copy:hover{border-color:color-mix(in srgb,var(--ink) 35%,var(--line))}
-.bdg-copy.done{color:var(--mr-ink);border-color:color-mix(in srgb,var(--mr) 50%,var(--line))}
-.bdg-edit{font-size:13px;color:var(--mute)}.bdg-edit:hover{color:var(--ink)}
+/* Header actions on profile and project pages: Compare and a Badge popover */
+.head{flex-wrap:wrap}
+.head>.hacts{display:flex;flex-direction:row;justify-content:flex-start;gap:6px;margin-left:auto;align-self:flex-start}
+.hact{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;font:inherit;font-size:13px;font-weight:600;color:var(--mute);
+  background:var(--card);border:1px solid var(--line);border-radius:9px;text-decoration:none;cursor:pointer;user-select:none;-webkit-user-select:none}
+.hact:hover,.hact[aria-expanded="true"]{color:var(--ink);border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
+.hact:focus{outline:none}.hact:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.hact svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hpop{position:relative}
+.pop{position:absolute;z-index:20;top:calc(100% + 8px);right:0;display:grid;justify-items:start;gap:10px;width:max-content;max-width:min(300px,calc(100vw - 32px));padding:14px;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px -12px rgb(0 0 0/.35);
+  opacity:0;visibility:hidden;transform:translateY(-4px) scale(.97);transform-origin:top right;
+  transition:opacity .12s ease,transform .12s ease,visibility 0s .12s}
+.pop.open{opacity:1;visibility:visible;transform:none;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.9,.3,1.2),visibility 0s}
+.head .pop img{display:block;width:auto;height:20px;max-width:none;border-radius:0;background:none;object-fit:contain}
+.pop-copy{width:100%;padding:7px 12px;font-size:13px}
+.pop-copy.done{background:var(--mr);color:#fff}
+.pop-edit{justify-self:center;font-size:13px;color:var(--mute)}.pop-edit:hover{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.pop,.pop.open{transition:none}}
+@media (max-width:560px){.head>.hacts{margin-left:0;width:100%}.pop{right:auto;left:0;transform-origin:top left}}

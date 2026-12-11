@@ -4,7 +4,7 @@
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata, Viewport } from "next";
-import BadgeBlock from "@/components/BadgeBlock";
+import HeaderActions from "@/components/HeaderActions";
 import NavLink from "@/components/NavLink";
 import VersionCard from "@/components/VersionCard";
 import { HeroIcon, HeroTitle, projectHero } from "@/components/Hero";
@@ -95,13 +95,13 @@ export default async function ProjectPage(props: Props) {
             {starred.length > 0 && <div className="grand"><b>★ {fmt(starred.reduce((s, x) => s + ((x.found && x.stars) || 0), 0))}</b>total stars</div>}
           </div>
         </div>
+        <HeaderActions src={badgeSrc} href={pageHref} editor={`/docs/badges?project=${pl}/${encodeURIComponent(p.id)}${twin.found ? `&twin=${encodeURIComponent(twin.id)}` : ""}`} />
       </div>
       {main.summary && <p className="sub psum">{main.summary}</p>}
       <div className="grid">
         <VersionCard platform="mr" p={mr} />
         <VersionCard platform="cf" p={cf} />
       </div>
-      <BadgeBlock src={badgeSrc} href={pageHref} editor={`/docs/badges?project=${pl}/${encodeURIComponent(p.id)}${twin.found ? `&twin=${encodeURIComponent(twin.id)}` : ""}`} />
     </>
   );
 }

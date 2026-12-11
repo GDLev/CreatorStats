@@ -2,7 +2,7 @@
 // ?animated makes the Discord embed an animated WebP.
 import { cache } from "react";
 import type { Metadata, Viewport } from "next";
-import BadgeBlock from "@/components/BadgeBlock";
+import HeaderActions from "@/components/HeaderActions";
 import NavLink from "@/components/NavLink";
 import NotFoundView from "@/components/NotFoundView";
 import PlatformCard from "@/components/PlatformCard";
@@ -74,17 +74,17 @@ export default async function Profile(props: Props) {
             {s.stars != null && <div className="grand"><b>★ {fmt(s.stars)}</b>total stars</div>}
           </div>
         </div>
+        <HeaderActions
+          src={`${o}/badge/${encodeURIComponent(name)}.svg${cf !== name ? `?cf=${encodeURIComponent(cf)}` : ""}`}
+          href={`${o}${profilePath(name, cf)}`}
+          editor={`/docs/badges?name=${encodeURIComponent(name)}${cf !== name ? `&cf=${encodeURIComponent(cf)}` : ""}`}
+          compare={comparePath(name, cf)}
+        />
       </div>
       <div className="grid">
         <PlatformCard platform="mr" d={s.mr} />
         <PlatformCard platform="cf" d={s.cf} />
       </div>
-      <p className="cmp-link"><NavLink href={comparePath(name, cf)}>Compare {name} with another creator</NavLink></p>
-      <BadgeBlock
-        src={`${o}/badge/${encodeURIComponent(name)}.svg${cf !== name ? `?cf=${encodeURIComponent(cf)}` : ""}`}
-        href={`${o}${profilePath(name, cf)}`}
-        editor={`/docs/badges?name=${encodeURIComponent(name)}${cf !== name ? `&cf=${encodeURIComponent(cf)}` : ""}`}
-      />
     </>
   );
 }
