@@ -81,9 +81,9 @@ export default async function Profile(props: Props) {
       </div>
       <p className="cmp-link"><NavLink href={comparePath(name, cf)}>Compare {name} with another creator</NavLink></p>
       <BadgeBlock
-        title="Show your downloads in a README"
         src={`${o}/badge/${encodeURIComponent(name)}.svg${cf !== name ? `?cf=${encodeURIComponent(cf)}` : ""}`}
-        href={`${o}${profilePath(name, cf)}`} alt="Downloads"
+        href={`${o}${profilePath(name, cf)}`}
+        editor={`/docs/badges?name=${encodeURIComponent(name)}${cf !== name ? `&cf=${encodeURIComponent(cf)}` : ""}`}
       />
     </>
   );

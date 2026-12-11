@@ -2,7 +2,7 @@
 // A block of code with a Copy button.
 import { useRef, useState } from "react";
 
-async function copyText(text: string) {
+export async function copyText(text: string) {
   try { await navigator.clipboard.writeText(text); }
   catch {
     const a = document.createElement("textarea");

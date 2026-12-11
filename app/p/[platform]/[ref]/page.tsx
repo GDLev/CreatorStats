@@ -101,7 +101,7 @@ export default async function ProjectPage(props: Props) {
         <VersionCard platform="mr" p={mr} />
         <VersionCard platform="cf" p={cf} />
       </div>
-      <BadgeBlock title="Show this project's downloads in its README" src={badgeSrc} href={pageHref} alt="Downloads" />
+      <BadgeBlock src={badgeSrc} href={pageHref} editor={`/docs/badges?project=${pl}/${encodeURIComponent(p.id)}${twin.found ? `&twin=${encodeURIComponent(twin.id)}` : ""}`} />
     </>
   );
 }
