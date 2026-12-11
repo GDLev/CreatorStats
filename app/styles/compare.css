@@ -1,0 +1,43 @@
+/* /compare: two creators side by side. A is blue, B is pink, so neither is mistaken for Modrinth or CurseForge. */
+:root{--ca:#3b5bdb;--cb:#c2255c}
+@media (prefers-color-scheme:dark){:root{--ca:#7b93ff;--cb:#f06595}}
+.cmp-form input[name=a],.cmp-form input[name=b]{flex:1 1 180px}
+.cmp-vs{align-self:center;color:var(--mute);font-size:13px}
+.cmp-cf{display:flex;gap:8px;flex-wrap:wrap}.cmp-cf input{flex:1 1 200px;width:auto}
+.cmp{margin-top:32px}
+.cmp-top{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cmp-who{display:flex;gap:14px;align-items:center;min-width:0}
+.cmp-who.b{flex-direction:row-reverse;text-align:right}
+.cmp-who img,.cmp-ph{width:64px;height:64px;flex:none;border-radius:14px;background:var(--line);object-fit:cover;border:2px solid var(--k)}
+.cmp-who.a{--k:var(--ca)}.cmp-who.b{--k:var(--cb)}
+.cmp-ph{display:grid;place-items:center;font-size:26px;font-weight:800;color:var(--mute)}
+.cmp-who>div{min-width:0}
+.cmp-name{display:block;font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.1;text-decoration:none;overflow-wrap:anywhere}
+.cmp-name:hover{text-decoration:underline}
+.cmp-total{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.cmp-bar{display:flex;gap:3px;height:10px;margin:22px 0 6px}
+.cmp-bar i{display:block;min-width:3px;border-radius:99px;transition:flex-grow .6s cubic-bezier(.2,.7,.2,1)}
+.cmp-bar .a{background:var(--ca)}.cmp-bar .b{background:var(--cb)}
+.cmp-pct{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.cmp-table{width:100%;margin-top:22px;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums}
+.cmp-table th,.cmp-table td{padding:11px 16px;border-bottom:1px solid var(--line);text-align:right}
+.cmp-table tr:last-child>*{border-bottom:0}
+.cmp-table thead th{font-size:12px;color:var(--mute);font-weight:600;overflow-wrap:anywhere}
+.cmp-table tbody th{text-align:left;font-weight:500;color:var(--mute);font-size:14px}
+.cmp-table td{font-size:16px;width:34%}
+.cmp-table td.win{font-weight:700}
+.cmp-table td.win.a{color:var(--ca)}.cmp-table td.win.b{color:var(--cb)}
+.cmp-table td a{text-decoration:none;font-weight:600;font-size:14px}.cmp-table td a:hover{text-decoration:underline}
+.cmp-sub{display:block;font-size:12px;color:var(--mute)}
+.cmp-note{color:var(--mute);font-size:13px;margin-top:12px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cmp-link{margin:18px 0 0;font-size:13px}
+.cmp-link a{color:var(--mute)}.cmp-link a:hover{color:var(--ink)}
+@media (max-width:560px){
+  .cmp-vs{display:none}
+  .cmp-who,.cmp-who.b{flex-direction:column;align-items:flex-start;text-align:left;gap:8px}
+  .cmp-who.b{align-items:flex-end;text-align:right}
+  .cmp-who img,.cmp-ph{width:48px;height:48px}
+  .cmp-name{font-size:20px}
+  .cmp-table th,.cmp-table td{padding:10px 10px}.cmp-table td{font-size:14px}
+}

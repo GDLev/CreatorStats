@@ -1,0 +1,135 @@
+// /compare/<a>/<b>?cfa=…&cfb=…: two creators side by side. /compare and /compare/<a> ask for the missing name;
+// /compare?a=…&b=… (the form without JavaScript) redirects to the clean address.
+import { cache } from "react";
+import { redirect } from "next/navigation";
+import type { Metadata, Viewport } from "next";
+import CompareForm from "@/components/CompareForm";
+import NavLink from "@/components/NavLink";
+import { SiteTitle } from "@/components/SiteTitle";
+import { fmt } from "@/lib/format";
+import { comparePath, profilePath } from "@/lib/paths";
+import { LABEL, stats, type CreatorSide, type Stats } from "@/lib/platforms";
+import { query, segment, type SearchParams } from "@/lib/route";
+import { recordUser } from "@/lib/users";
+
+type Props = { params: Promise<{ names?: string[] }>; searchParams: Promise<SearchParams> };
+
+async function read(props: Props) {
+  const names = ((await props.params).names || []).map(n => segment(n).trim().slice(0, 64)), sp = await props.searchParams;
+  const a = names[0] || "", b = names[1] || "";
+  return { a, b, cfa: (query(sp, "cfa") || a).slice(0, 64), cfb: (query(sp, "cfb") || b).slice(0, 64), sp, extra: names.length > 2 };
+}
+
+const load = cache((name: string, cf: string) => stats(name, cf));
+const missing = (s: Stats) => !s.mr.found && !s.cf.found;
+
+export const viewport: Viewport = { themeColor: "#1bd96a" };
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { a, b } = await read(props);
+  if (!a || !b) return { title: "Compare creators · CreatorStats" };
+  return {
+    title: `${a} vs ${b} · CreatorStats`,
+    openGraph: { siteName: "CreatorStats", title: `${a} vs ${b}: Modrinth & CurseForge downloads` },
+    robots: { index: false },
+  };
+}
+
+type Row = { label: string; a: number | null; b: number | null };
+
+function topProject(s: Stats) {
+  const all = [...(s.mr.found ? s.mr.top : []), ...(s.cf.found ? s.cf.top : [])];
+  return all.sort((x, y) => y.downloads - x.downloads)[0] || null;
+}
+
+const side = (d: CreatorSide, key: "total" | "stars" | "count") => (d.found ? d[key] : null);
+const sum = (x: number | null, y: number | null) => (x == null && y == null ? null : (x || 0) + (y || 0));
+
+function Person({ name, cf, s, k }: { name: string; cf: string; s: Stats; k: "a" | "b" }) {
+  const avatar = s.mr.found ? s.mr.avatar : null;
+  return (
+    <div className={`cmp-who ${k}`}>
+      {avatar ? <img src={avatar} alt="" /> : <span className="cmp-ph" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>}
+      <div>
+        <NavLink className="cmp-name" href={profilePath(name, cf)}>{name}</NavLink>
+        <div className="cmp-total">{missing(s) ? "Not found" : `${fmt(s.total)} downloads`}</div>
+      </div>
+    </div>
+  );
+}
+
+export default async function Compare(props: Props) {
+  const { a, b, cfa, cfb, sp, extra } = await read(props);
+  // The form without JavaScript, or a longer path: go to the clean address.
+  const qa = query(sp, "a")?.trim(), qb = query(sp, "b")?.trim();
+  if (!a && (qa || qb)) redirect(comparePath(qa || qb, query(sp, qa ? "cfa" : "cfb")?.trim() || "", qa && qb ? qb : "", query(sp, "cfb")?.trim() || ""));
+  if (extra) redirect(comparePath(a, cfa, b, cfb));
+
+  const head = (
+    <>
+      <SiteTitle />
+      <p className="sub">Compare two creators&apos; Modrinth + CurseForge downloads.</p>
+    </>
+  );
+  if (!a || !b) return <>{head}<CompareForm a={a} cfa={cfa} /></>;
+
+  const [sa, sb] = await Promise.all([load(a, cfa), load(b, cfb)]);
+  for (const [n, c, s] of [[a, cfa, sa], [b, cfb, sb]] as const) if (!missing(s)) recordUser(n, c, s, "page");
+
+  const rows: Row[] = [
+    { label: "Total downloads", a: missing(sa) ? null : sa.total, b: missing(sb) ? null : sb.total },
+    { label: `${LABEL.mr} downloads`, a: side(sa.mr, "total"), b: side(sb.mr, "total") },
+    { label: `${LABEL.cf} downloads`, a: side(sa.cf, "total"), b: side(sb.cf, "total") },
+    { label: "Stars", a: sa.stars, b: sb.stars },
+    { label: "Projects", a: sum(side(sa.mr, "count"), side(sa.cf, "count")), b: sum(side(sb.mr, "count"), side(sb.cf, "count")) },
+  ];
+  const ta = missing(sa) ? 0 : sa.total, tb = missing(sb) ? 0 : sb.total, share = ta + tb ? ta / (ta + tb) : 0.5;
+  const pa = topProject(sa), pb = topProject(sb);
+  // Percent of all downloads; a sliver reads "<1%", not "0%".
+  const pct = (x: number) => (x > 0 && x < 0.005 ? "<1%" : x < 1 && x > 0.995 ? ">99%" : `${Math.round(x * 100)}%`);
+  const lead = (r: Row) => (r.a == null || r.b == null || r.a === r.b ? null : r.a > r.b ? "a" : "b");
+  const unreachable = [sa, sb].some(s => s.mr.error || s.cf.error);
+
+  return (
+    <>
+      {head}
+      <CompareForm a={a} b={b} cfa={cfa} cfb={cfb} />
+      <section className="cmp">
+        <div className="cmp-top">
+          <Person name={a} cf={cfa} s={sa} k="a" />
+          <Person name={b} cf={cfb} s={sb} k="b" />
+        </div>
+        {ta > 0 && tb > 0 && (
+          <div className="cmp-bar" role="img" aria-label={`${a} has ${pct(share)} of the downloads, ${b} ${pct(1 - share)}`}>
+            <i className="a" style={{ flexGrow: share }} />
+            <i className="b" style={{ flexGrow: 1 - share }} />
+          </div>
+        )}
+        {ta > 0 && tb > 0 && (
+          <div className="cmp-pct" aria-hidden="true"><span>{pct(share)}</span><span>{pct(1 - share)}</span></div>
+        )}
+        <table className="cmp-table">
+          <thead><tr><th scope="col"><span className="vh">Stat</span></th><th scope="col">{a}</th><th scope="col">{b}</th></tr></thead>
+          <tbody>
+            {rows.map(r => {
+              const l = lead(r);
+              return (
+                <tr key={r.label}>
+                  <th scope="row">{r.label}</th>
+                  <td className={l === "a" ? "win a" : undefined}>{fmt(r.a)}</td>
+                  <td className={l === "b" ? "win b" : undefined}>{fmt(r.b)}</td>
+                </tr>
+              );
+            })}
+            <tr>
+              <th scope="row">Most downloaded</th>
+              <td>{pa ? <><NavLink href={pa.page}>{pa.name}</NavLink><span className="cmp-sub">{fmt(pa.downloads)}</span></> : "—"}</td>
+              <td>{pb ? <><NavLink href={pb.page}>{pb.name}</NavLink><span className="cmp-sub">{fmt(pb.downloads)}</span></> : "—"}</td>
+            </tr>
+          </tbody>
+        </table>
+        {unreachable && <p className="cmp-note">Modrinth or CurseForge didn&apos;t answer, so some numbers are missing. Try again in a minute.</p>}
+      </section>
+    </>
+  );
+}
