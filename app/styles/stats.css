@@ -56,7 +56,7 @@ li .s{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .nf-cf:hover{border-color:color-mix(in srgb,var(--ink) 35%,var(--line))}
 /* Header actions on profile and project pages: Compare and a Badge popover */
 .head{flex-wrap:wrap}
-.head>.hacts{display:flex;flex-direction:row;justify-content:flex-start;gap:6px;margin-left:auto;align-self:flex-start}
+.head>.hacts{display:flex;flex-direction:row;justify-content:flex-start;gap:6px;margin-left:auto;align-self:flex-end}
 .hact{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;font:inherit;font-size:13px;font-weight:600;color:var(--mute);
   background:var(--card);border:1px solid var(--line);border-radius:9px;text-decoration:none;cursor:pointer;user-select:none;-webkit-user-select:none}
 .hact:hover,.hact[aria-expanded="true"]{color:var(--ink);border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
@@ -70,7 +70,18 @@ li .s{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .pop.open{opacity:1;visibility:visible;transform:none;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.9,.3,1.2),visibility 0s}
 .head .pop img{display:block;width:auto;height:20px;max-width:none;border-radius:0;background:none;object-fit:contain}
 .pop-copy{width:100%;padding:7px 12px;font-size:13px}
-.pop-copy.done{background:var(--mr);color:#fff}
+/* Copy button: both labels share one grid cell, so the size never changes; they cross-fade and slide. */
+.cbtn{display:grid;place-items:center;transition:background-color .25s ease,color .25s ease,transform .12s ease}
+.cbtn:active{transform:scale(.97)}
+.cbtn>.cbtn-l,.cbtn>.cbtn-d{grid-area:1/1;display:inline-flex;align-items:center;gap:6px;transition:opacity .2s ease,transform .25s cubic-bezier(.2,.9,.3,1.2)}
+.cbtn-d{opacity:0;transform:translateY(6px)}
+.cbtn.done{background:var(--mr);color:#fff}
+.cbtn.done .cbtn-l{opacity:0;transform:translateY(-6px)}
+.cbtn.done .cbtn-d{opacity:1;transform:none}
+.cbtn-d svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
+.cbtn.done .cbtn-d svg{stroke-dashoffset:0;transition:stroke-dashoffset .3s ease .08s}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.cbtn,.cbtn>span,.cbtn-d svg{transition:none!important}}
 .pop-edit{justify-self:center;font-size:13px;color:var(--mute)}.pop-edit:hover{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.pop,.pop.open{transition:none}}
 @media (max-width:560px){.head>.hacts{margin-left:0;width:100%}.pop{right:auto;left:0;transform-origin:top left}}

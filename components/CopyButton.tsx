@@ -1,7 +1,9 @@
 "use client";
-// A button that copies a piece of text and says so for a moment.
+// A button that copies a piece of text. Both labels sit in the same spot, so the button keeps its size while
+// the label swaps to a tick and "Copied" and back.
 import { useRef, useState } from "react";
 import { copyText } from "./CodeBlock";
+import { CheckIcon } from "./icons";
 
 export default function CopyButton({ text, label, className }: { text: string; label: string; className?: string }) {
   const [done, setDone] = useState(false);
@@ -10,11 +12,13 @@ export default function CopyButton({ text, label, className }: { text: string; l
     await copyText(text);
     setDone(true);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setDone(false), 1500);
+    timer.current = setTimeout(() => setDone(false), 1600);
   };
   return (
-    <button type="button" className={[className, done && "done"].filter(Boolean).join(" ")} onClick={copy}>
-      {done ? "Copied" : label}
+    <button type="button" className={["cbtn", className, done && "done"].filter(Boolean).join(" ")} onClick={copy}>
+      <span className="cbtn-l" aria-hidden={done}>{label}</span>
+      <span className="cbtn-d" aria-hidden={!done}><CheckIcon />Copied</span>
+      <span className="sr" aria-live="polite">{done ? "Copied" : ""}</span>
     </button>
   );
 }
