@@ -54,5 +54,5 @@ export function addPerson(name: string) {
   save();
 }
 
-// Everyone looked up so far, for the sitemap and the owner's stats page.
+// Everyone looked up so far, for the owner's stats page.
 export const allUsers = (): readonly Entry[] => [...state.users.values()];

@@ -12,7 +12,7 @@ import { visit } from "@/lib/visitors";
 
 export const metadata: Metadata = {
   title: "MCP server · CreatorStats",
-  robots: { index: false }, // only /, /u/… and /p/… go to search engines
+  robots: { index: false }, // only the home page goes to search engines
   openGraph: { siteName: "CreatorStats", title: "CreatorStats MCP server", description: "Ask Claude or any MCP client about Modrinth + CurseForge downloads." },
 };
 export const viewport: Viewport = { themeColor: "#1bd96a" };

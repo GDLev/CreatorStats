@@ -10,7 +10,7 @@ import { visit } from "@/lib/visitors";
 
 export const metadata: Metadata = {
   title: "Badges · CreatorStats",
-  robots: { index: false }, // only /, /u/… and /p/… go to search engines
+  robots: { index: false }, // only the home page goes to search engines
   openGraph: { siteName: "CreatorStats", title: "CreatorStats badges", description: "Modrinth + CurseForge download badges for a README." },
 };
 export const viewport: Viewport = { themeColor: "#1bd96a" };

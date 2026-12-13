@@ -40,6 +40,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   return {
     title: `${shown}: ${platformsShort(s.mr.found, s.cf.found)} downloads · CreatorStats`,
     description,
+    robots: { index: false }, // only the home page goes to search engines
     openGraph: {
       siteName: "CreatorStats", type: "profile", title: `${shown} · Modrinth & CurseForge stats`, description,
       url: `${o}/u/${encodeURIComponent(name)}${queryString(sp)}`,

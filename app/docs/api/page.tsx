@@ -11,7 +11,7 @@ import { visit } from "@/lib/visitors";
 
 export const metadata: Metadata = {
   title: "JSON API · CreatorStats",
-  robots: { index: false }, // only /, /u/… and /p/… go to search engines
+  robots: { index: false }, // only the home page goes to search engines
   openGraph: { siteName: "CreatorStats", title: "CreatorStats JSON API", description: "Free JSON API for Modrinth + CurseForge creator stats." },
 };
 export const viewport: Viewport = { themeColor: "#1bd96a" };

@@ -39,12 +39,13 @@ export const viewport: Viewport = { themeColor: "#1bd96a" };
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { pl, ref, otherRef, animated, sp } = await read(props);
   const pair = await load(pl, ref, otherRef), p = pair[pl];
-  if (!p.found) return { title: "Project not found · CreatorStats" };
+  if (!p.found) return { title: "Project not found · CreatorStats", robots: { index: false } };
   const main = pair.mr.found ? pair.mr : p, o = await origin(), img = projectImageUrl(o, pl, pair, animated);
   const description = projectDescription(pair, main.name);
   return {
     title: `${main.name}: ${platformsShort(pair.mr.found, pair.cf.found)} downloads · CreatorStats`,
     description,
+    robots: { index: false }, // only the home page goes to search engines
     openGraph: {
       siteName: "CreatorStats", type: "website", title: `${main.name} · Modrinth & CurseForge version stats`, description,
       url: `${o}/p/${pl}/${encodeURIComponent(ref)}${queryString(sp)}`,

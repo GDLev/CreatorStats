@@ -32,7 +32,7 @@ export const viewport: Viewport = { themeColor: "#1bd96a" };
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { a, b, cfa, cfb } = await read(props);
-  if (!a || !b) return { title: "Compare creators · CreatorStats", robots: { index: false } }; // only /, /u/… and /p/… are indexed
+  if (!a || !b) return { title: "Compare creators · CreatorStats", robots: { index: false } }; // only the home page goes to search engines
   const [sa, sb] = await Promise.all([load(a, cfa), load(b, cfb)]);
   const na = displayName(sa, a), nb = displayName(sb, b);
   const same = (cf: string, typed: string, shown: string) => (cf.toLowerCase() === typed.toLowerCase() ? shown : cf);
