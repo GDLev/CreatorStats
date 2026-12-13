@@ -24,10 +24,6 @@ export function projectDescription(pair: Pair, name: string) {
     + " Downloads for each recent version, updated every hour.";
 }
 
-export function compareDescription(na: string, sa: Stats, nb: string, sb: Stats) {
-  const t = (s: Stats) => (s.mr.found || s.cf.found ? fmt(s.total) : "no");
-  return `${na} vs ${nb}: ${t(sa)} vs ${t(sb)} downloads on Modrinth and CurseForge, with stars, projects and each one's most downloaded mod.`;
-}
 
 export const HOME = {
   title: "CreatorStats: Modrinth & CurseForge download stats for any creator",

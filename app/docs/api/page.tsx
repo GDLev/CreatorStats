@@ -10,10 +10,9 @@ import { origin } from "@/lib/site";
 import { visit } from "@/lib/visitors";
 
 export const metadata: Metadata = {
-  title: "Free JSON API for Modrinth & CurseForge creator stats · CreatorStats",
-  description: "Get any creator's or project's Modrinth and CurseForge downloads as JSON. No key needed, CORS on, cached for an hour, 60 requests a minute.",
-  openGraph: { siteName: "CreatorStats", title: "CreatorStats JSON API", description: "Get any creator's or project's Modrinth and CurseForge downloads as JSON. No key needed, CORS on, cached for an hour, 60 requests a minute." },
-  twitter: { title: "CreatorStats JSON API", description: "Get any creator's or project's Modrinth and CurseForge downloads as JSON. No key needed, CORS on, cached for an hour, 60 requests a minute." },
+  title: "JSON API · CreatorStats",
+  robots: { index: false }, // only /, /u/… and /p/… go to search engines
+  openGraph: { siteName: "CreatorStats", title: "CreatorStats JSON API", description: "Free JSON API for Modrinth + CurseForge creator stats." },
 };
 export const viewport: Viewport = { themeColor: "#1bd96a" };
 
