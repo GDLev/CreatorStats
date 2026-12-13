@@ -19,6 +19,7 @@
 .cmp-bar i{display:block;min-width:3px;border-radius:99px;transition:flex-grow .6s cubic-bezier(.2,.7,.2,1)}
 .cmp-bar .a{background:var(--ca)}.cmp-bar .b{background:var(--cb)}
 .cmp-pct{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.cmp-pct .a{color:var(--ca)}.cmp-pct .b{color:var(--cb)}
 .cmp-table{width:100%;margin-top:22px;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-variant-numeric:tabular-nums}
 .cmp-table th,.cmp-table td{padding:11px 16px;border-bottom:1px solid var(--line);text-align:right}
 .cmp-table tr:last-child>*{border-bottom:0}
@@ -26,7 +27,7 @@
 .cmp-table tbody th{text-align:left;font-weight:500;color:var(--mute);font-size:14px}
 .cmp-table td{font-size:16px;width:34%}
 .cmp-table td.win{font-weight:700}
-.cmp-table td.win.a{color:var(--ca)}.cmp-table td.win.b{color:var(--cb)}
+.cmp-table td.a{color:var(--ca)}.cmp-table td.b{color:var(--cb)}
 .cmp-table td a{text-decoration:none;font-weight:600;font-size:14px}.cmp-table td a:hover{text-decoration:underline}
 .cmp-sub{display:block;font-size:12px;color:var(--mute)}
 .cmp-note{color:var(--mute);font-size:13px;margin-top:12px}

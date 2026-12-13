@@ -121,7 +121,7 @@ export default async function Compare(props: Props) {
           </div>
         )}
         {ta > 0 && tb > 0 && (
-          <div className="cmp-pct" aria-hidden="true"><span>{pct(share)}</span><span>{pct(1 - share)}</span></div>
+          <div className="cmp-pct" aria-hidden="true"><span className="a">{pct(share)}</span><span className="b">{pct(1 - share)}</span></div>
         )}
         <table className="cmp-table">
           <thead><tr><th scope="col"><span className="vh">Stat</span></th><th scope="col">{na}</th><th scope="col">{nb}</th></tr></thead>
@@ -131,8 +131,8 @@ export default async function Compare(props: Props) {
               return (
                 <tr key={r.label}>
                   <th scope="row">{r.label}</th>
-                  <td className={l === "a" ? "win a" : undefined}>{fmt(r.a)}</td>
-                  <td className={l === "b" ? "win b" : undefined}>{fmt(r.b)}</td>
+                  <td className={l === "a" ? "a win" : "a"}>{fmt(r.a)}</td>
+                  <td className={l === "b" ? "b win" : "b"}>{fmt(r.b)}</td>
                 </tr>
               );
             })}
