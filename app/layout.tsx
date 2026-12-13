@@ -6,6 +6,7 @@ import "./styles/stats.css";
 import "./styles/home.css";
 import "./styles/docs.css";
 import "./styles/compare.css";
+import "./styles/admin.css";
 import "./styles/transitions.css";
 
 export const metadata: Metadata = {

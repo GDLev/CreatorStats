@@ -1,0 +1,15 @@
+/* /admin: the owner's stats page */
+.adm-totals{margin-top:4px}
+.adm-note{color:var(--mute);font-size:13px;margin:10px 0 0}
+.adm-h{font-size:17px;letter-spacing:-.01em;margin:34px 0 10px}
+.adm-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.adm-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+.adm-table th,.adm-table td{padding:9px 14px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.adm-table tr:last-child>*{border-bottom:0}
+.adm-table thead th{font-size:12px;font-weight:600;color:var(--mute)}
+.adm-table th[scope=row],.adm-table thead th:first-child{text-align:left}
+.adm-table th[scope=row]{font-weight:600;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.adm-table th a{text-decoration:none}.adm-table th a:hover{text-decoration:underline}
+.adm-mute,.adm-miss{color:var(--mute)}.adm-miss{font-weight:500}
+.adm-where{display:inline-flex;gap:5px}
+.adm-where i{width:9px;height:9px;border-radius:50%}.adm-where .mr{background:var(--mr)}.adm-where .cf{background:var(--cf)}

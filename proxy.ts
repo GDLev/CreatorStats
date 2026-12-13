@@ -5,6 +5,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { OTHER, projectPair, stats, type Platform } from "@/lib/platforms";
 import { segment } from "@/lib/route";
+import { adminAllowed, adminEnabled } from "@/lib/admin";
 
 const notFound = (req: NextRequest) => NextResponse.rewrite(req.nextUrl, { status: 404 });
 
@@ -22,6 +23,15 @@ async function missing(req: NextRequest): Promise<boolean | "route"> {
 }
 
 export async function proxy(req: NextRequest) {
+  // The owner's page: checked before anything else, client-side navigations included.
+  if (req.nextUrl.pathname === "/admin") {
+    if (!adminEnabled()) return NextResponse.rewrite(new URL("/_missing", req.url));
+    if (!adminAllowed(req.headers.get("authorization")))
+      return new NextResponse("Sign in to see this page.", {
+        status: 401, headers: { "WWW-Authenticate": 'Basic realm="CreatorStats owner", charset="UTF-8"', "Cache-Control": "no-store" },
+      });
+    return NextResponse.next({ headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
+  }
   // Client-side navigations fetch the page data (RSC) instead: they keep a 200, or the router would reload the page.
   // (next.config.ts sets skipProxyUrlNormalize, or Next.js would hide this header from the proxy.)
   if (req.headers.has("rsc") || req.method !== "GET") return NextResponse.next();
@@ -33,4 +43,4 @@ export async function proxy(req: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ["/u/:name", "/p/:platform/:ref"] };
+export const config = { matcher: ["/u/:name", "/p/:platform/:ref", "/admin"] };
