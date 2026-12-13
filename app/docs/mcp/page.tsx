@@ -11,8 +11,10 @@ import { origin } from "@/lib/site";
 import { visit } from "@/lib/visitors";
 
 export const metadata: Metadata = {
-  title: "MCP server · CreatorStats",
-  openGraph: { siteName: "CreatorStats", title: "CreatorStats MCP server", description: "Ask Claude or any MCP client about Modrinth + CurseForge downloads." },
+  title: "MCP server for Modrinth & CurseForge stats · CreatorStats",
+  description: "Connect Claude, ChatGPT, Cursor or any MCP client to CreatorStats and ask about any creator's or project's Modrinth and CurseForge downloads.",
+  openGraph: { siteName: "CreatorStats", title: "CreatorStats MCP server", description: "Connect Claude, ChatGPT, Cursor or any MCP client to CreatorStats and ask about any creator's or project's Modrinth and CurseForge downloads." },
+  twitter: { title: "CreatorStats MCP server", description: "Connect Claude, ChatGPT, Cursor or any MCP client to CreatorStats and ask about any creator's or project's Modrinth and CurseForge downloads." },
 };
 export const viewport: Viewport = { themeColor: "#1bd96a" };
 

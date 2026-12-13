@@ -4,10 +4,13 @@ import { peekCreator } from "@/lib/api";
 import { EXAMPLE_USER, FALLBACK } from "@/lib/example";
 import { origin } from "@/lib/site";
 import { visit } from "@/lib/visitors";
+import { HOME } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "CreatorStats",
-  openGraph: { siteName: "CreatorStats", title: "CreatorStats", description: "Modrinth + CurseForge download stats for any creator." },
+  title: HOME.title,
+  description: HOME.description,
+  openGraph: { siteName: "CreatorStats", title: "CreatorStats", description: HOME.description },
+  twitter: { title: "CreatorStats", description: HOME.description },
 };
 export const viewport: Viewport = { themeColor: "#1bd96a" };
 

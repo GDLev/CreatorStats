@@ -16,6 +16,7 @@ import { query, queryString, segment, type SearchParams } from "@/lib/route";
 import { origin } from "@/lib/site";
 import { recordUser } from "@/lib/users";
 import { visit } from "@/lib/visitors";
+import { creatorDescription, platformsShort } from "@/lib/seo";
 
 type Props = { params: Promise<{ name: string }>; searchParams: Promise<SearchParams> };
 
@@ -35,14 +36,16 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const s = await load(name, cf);
   if (missing(s)) return { title: `${name} not found · CreatorStats`, openGraph: { siteName: "CreatorStats", title: `${name} · CreatorStats` }, robots: { index: false } };
   const o = await origin(), shown = displayName(s, name), img = creatorImageUrl(o, shown, cf.toLowerCase() === name.toLowerCase() ? shown : cf, animated);
+  const description = creatorDescription(shown, s);
   return {
-    title: `${shown} · CreatorStats`,
+    title: `${shown}: ${platformsShort(s.mr.found, s.cf.found)} downloads · CreatorStats`,
+    description,
     openGraph: {
-      siteName: "CreatorStats", type: "profile", title: `${shown} · Modrinth & CurseForge stats`,
+      siteName: "CreatorStats", type: "profile", title: `${shown} · Modrinth & CurseForge stats`, description,
       url: `${o}/u/${encodeURIComponent(name)}${queryString(sp)}`,
       images: [{ url: img, type: animated ? "image/webp" : "image/png", width: 1200, height: 630, alt: `${shown}'s Modrinth and CurseForge download and star stats` }],
     },
-    twitter: { card: "summary_large_image", images: [img] },
+    twitter: { card: "summary_large_image", title: `${shown} · Modrinth & CurseForge stats`, description, images: [img] },
   };
 }
 

@@ -15,6 +15,7 @@ import { query, queryString, segment, type SearchParams } from "@/lib/route";
 import { origin } from "@/lib/site";
 import { profilePath } from "@/lib/paths";
 import { visit } from "@/lib/visitors";
+import { platformsShort, projectDescription } from "@/lib/seo";
 
 type Props = { params: Promise<{ platform: string; ref: string }>; searchParams: Promise<SearchParams> };
 
@@ -40,14 +41,16 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const pair = await load(pl, ref, otherRef), p = pair[pl];
   if (!p.found) return { title: "Project not found · CreatorStats" };
   const main = pair.mr.found ? pair.mr : p, o = await origin(), img = projectImageUrl(o, pl, pair, animated);
+  const description = projectDescription(pair, main.name);
   return {
-    title: `${p.name} · CreatorStats`,
+    title: `${main.name}: ${platformsShort(pair.mr.found, pair.cf.found)} downloads · CreatorStats`,
+    description,
     openGraph: {
-      siteName: "CreatorStats", type: "website", title: `${main.name} · Modrinth & CurseForge version stats`,
+      siteName: "CreatorStats", type: "website", title: `${main.name} · Modrinth & CurseForge version stats`, description,
       url: `${o}/p/${pl}/${encodeURIComponent(ref)}${queryString(sp)}`,
       images: [{ url: img, type: animated ? "image/webp" : "image/png", width: 1200, height: 630, alt: `${main.name}: Modrinth and CurseForge downloads for the latest versions` }],
     },
-    twitter: { card: "summary_large_image", images: [img] },
+    twitter: { card: "summary_large_image", title: `${main.name} · Modrinth & CurseForge version stats`, description, images: [img] },
   };
 }
 

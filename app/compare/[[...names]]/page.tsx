@@ -16,6 +16,7 @@ import { recordUser } from "@/lib/users";
 import { compareImageUrl } from "@/lib/og";
 import { origin } from "@/lib/site";
 import { visit } from "@/lib/visitors";
+import { compareDescription } from "@/lib/seo";
 
 type Props = { params: Promise<{ names?: string[] }>; searchParams: Promise<SearchParams> };
 
@@ -32,19 +33,26 @@ export const viewport: Viewport = { themeColor: "#1bd96a" };
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { a, b, cfa, cfb } = await read(props);
-  if (!a || !b) return { title: "Compare creators · CreatorStats" };
+  if (!a || !b) {
+    const description = "Put two Minecraft creators side by side: total downloads, Modrinth and CurseForge numbers, stars, projects and their most downloaded mod.";
+    return {
+      title: "Compare two creators' Modrinth & CurseForge downloads · CreatorStats", description,
+      openGraph: { siteName: "CreatorStats", title: "Compare creators · CreatorStats", description },
+    };
+  }
   const [sa, sb] = await Promise.all([load(a, cfa), load(b, cfb)]);
   const na = displayName(sa, a), nb = displayName(sb, b);
   const same = (cf: string, typed: string, shown: string) => (cf.toLowerCase() === typed.toLowerCase() ? shown : cf);
   const o = await origin(), img = compareImageUrl(o, na, same(cfa, a, na), nb, same(cfb, b, nb));
-  const title = `${na} vs ${nb}: Modrinth & CurseForge downloads`;
+  const title = `${na} vs ${nb}: Modrinth & CurseForge downloads`, description = compareDescription(na, sa, nb, sb);
   return {
     title: `${na} vs ${nb} · CreatorStats`,
+    description,
     openGraph: {
-      siteName: "CreatorStats", title, url: `${o}${comparePath(a, cfa, b, cfb)}`,
+      siteName: "CreatorStats", title, description, url: `${o}${comparePath(a, cfa, b, cfb)}`,
       images: [{ url: img, type: "image/png", width: 1200, height: 630, alt: `${na} and ${nb} compared: downloads on Modrinth and CurseForge` }],
     },
-    twitter: { card: "summary_large_image", title, images: [img] },
+    twitter: { card: "summary_large_image", title, description, images: [img] },
     robots: { index: false },
   };
 }

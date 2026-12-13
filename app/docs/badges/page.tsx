@@ -9,8 +9,10 @@ import { origin } from "@/lib/site";
 import { visit } from "@/lib/visitors";
 
 export const metadata: Metadata = {
-  title: "Badges · CreatorStats",
-  openGraph: { siteName: "CreatorStats", title: "CreatorStats badges", description: "Modrinth + CurseForge download badges for a README." },
+  title: "Download badges for your README · CreatorStats",
+  description: "Make a Modrinth & CurseForge downloads badge for your GitHub README: pick a creator or project, downloads or stars and a style, then copy Markdown or HTML.",
+  openGraph: { siteName: "CreatorStats", title: "CreatorStats badges", description: "Make a Modrinth & CurseForge downloads badge for your GitHub README: pick a creator or project, downloads or stars and a style, then copy Markdown or HTML." },
+  twitter: { title: "CreatorStats badges", description: "Make a Modrinth & CurseForge downloads badge for your GitHub README: pick a creator or project, downloads or stars and a style, then copy Markdown or HTML." },
 };
 export const viewport: Viewport = { themeColor: "#1bd96a" };
 
