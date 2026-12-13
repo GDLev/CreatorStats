@@ -4,44 +4,34 @@
 
 # CreatorStats
 
-**See how many times your Minecraft mods were downloaded, on Modrinth and CurseForge together.**
+**Modrinth + CurseForge downloads for any Minecraft creator, in one place.**
 
-[![Open CreatorStats](https://img.shields.io/badge/Open-creatorstats.gdlev.dev-1bd96a?style=for-the-badge)](https://creatorstats.gdlev.dev)
+[![Website](https://img.shields.io/badge/website-creatorstats.gdlev.dev-1bd96a?style=flat-square)](https://creatorstats.gdlev.dev)
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 
 </div>
 
-## Why
+## What it is
 
-If you publish mods, modpacks or resource packs, you probably put them on both Modrinth and CurseForge. Each site
-only shows its own numbers, so you never see your real total. CreatorStats looks you up on both sites, adds
-everything together and shows it on one page.
+Minecraft mods, modpacks and resource packs are usually published on both Modrinth and CurseForge, and each site
+only counts its own downloads. CreatorStats looks a creator up on both, adds the numbers together and shows them
+on one page: total downloads and stars, the split between the two sites, and each creator's top projects. Only
+projects the creator owns are counted, not ones they merely contribute to.
 
-## How to use it
+What you can do with it:
 
-1. Go to [creatorstats.gdlev.dev](https://creatorstats.gdlev.dev).
-2. Type your Modrinth or CurseForge username and press **Show stats**.
-   If your CurseForge name is different, open **Different name on CurseForge?** and type it there.
-3. You get your total downloads and stars, how they split between the two sites, and your most downloaded projects.
-   Click a project to see the downloads of its latest versions.
+- **Look up a creator** at `/u/<name>`, with a different CurseForge name if theirs differs (`?cf=`).
+- **Open a project** at `/p/mr/<slug>` or `/p/cf/<id>` to see downloads for its latest versions on both sites.
+- **Compare two creators** side by side at `/compare/<a>/<b>`.
+- **Add a downloads badge** to a GitHub README, made in the [badge editor](https://creatorstats.gdlev.dev/docs/badges).
+- **Share a link**: Discord and X show a card with the numbers, for profiles, projects and comparisons.
+- **Use the data elsewhere** through the free [JSON API](https://creatorstats.gdlev.dev/docs/api), or ask an AI
+  assistant (Claude, ChatGPT, Cursor and other MCP clients) through the [MCP server](https://creatorstats.gdlev.dev/docs/mcp).
 
-No account and no sign-up. The numbers come from Modrinth and CurseForge and refresh every hour.
-Only projects you own are counted, not ones you only helped with.
+Numbers come straight from the Modrinth and CurseForge APIs and are cached for an hour. No account is needed.
 
-## What else you can do
-
-- **Compare with a friend.** Press **Compare** on a profile to put two creators side by side.
-- **Show your downloads in your README.** Press **Badge** and **Copy for README**, then paste it on GitHub or Modrinth.
-  The [badge editor](https://creatorstats.gdlev.dev/docs/badges) lets you pick the style and what it shows.
-- **Share your profile.** Press **Copy link** and paste it on Discord or X: it shows a card with your numbers.
-- **Ask an AI about your stats.** Add CreatorStats to Claude, ChatGPT, Cursor or another AI app, then just ask
-  "how many downloads does GDLev have?". [How to set it up](https://creatorstats.gdlev.dev/docs/mcp).
-- **Use the numbers in your own site or bot** with the free [JSON API](https://creatorstats.gdlev.dev/docs/api).
-
-## For developers
-
-CreatorStats is a Next.js 16 app written in TypeScript. Everything below is about running and changing it.
-
-### Run
+## Run
 
 ```bash
 npm install
@@ -60,31 +50,9 @@ Settings go in `.env` (read by Next.js):
 - `ADMIN_USER`, `ADMIN_PASSWORD_HASH`: the login for the owner's stats page `/admin`. Set them with
   `sh scripts/admin-login.sh dev|prod`, which asks for the password and stores only its hash. Without them the page doesn't exist.
 
-### Where things are
+## Where things are
 
-| To change… | Edit |
-| --- | --- |
-| Home page text | `app/page.tsx` |
-| MCP block, provider picker, chat preview | `components/McpBlock.tsx`, `components/HomeHero.tsx`, `lib/providers.ts` |
-| Search form | `components/SearchForm.tsx` |
-| Profile page `/u/<name>` | `app/u/[name]/page.tsx`, `components/PlatformCard.tsx` |
-| Creator not found | `components/NotFoundView.tsx` |
-| Project page `/p/<mr or cf>/<id>` | `app/p/[platform]/[ref]/page.tsx`, `components/VersionCard.tsx` |
-| Compare page `/compare/<a>/<b>` | `app/compare/[[...names]]/page.tsx`, `components/CompareForm.tsx` |
-| Copy link, Compare and Badge buttons | `components/HeaderActions.tsx`, `components/CopyButton.tsx` |
-| Docs | `app/docs/api/page.tsx`, `app/docs/mcp/page.tsx`, `app/docs/badges/page.tsx`, `components/DocsHeader.tsx` |
-| README badges and their editor | `app/badge/`, `lib/badge.ts`, `components/BadgeEditor.tsx` |
-| Page titles and descriptions | `lib/seo.ts` and each page's `generateMetadata` |
-| Owner's stats page `/admin` | `app/admin/page.tsx`, `lib/admin.ts`, `lib/visitors.ts` |
-| Colours, spacing, fonts | `app/styles/*.css` (`base.css` has the colour variables) |
-| Page-to-page animations | `app/styles/transitions.css`, `components/Hero.tsx` |
-| Background shapes | `components/Background.tsx` |
-| Modrinth / CurseForge lookups | `lib/platforms.ts` |
-| JSON API answers and their one-hour cache | `lib/api.ts`, `app/api/v1/[[...path]]/route.ts` |
-| MCP tools | `lib/mcp.ts`, `app/mcp/route.ts` |
-| Rate limits | `lib/rate-limit.ts` |
-| Discord / X card images | `lib/og-card.js`, `lib/og.ts`, `app/og/`, `app/banner.png/` (home page) |
-| sitemap.xml, robots.txt | `app/sitemap.ts`, `app/robots.ts` |
-
-Everything kept between requests (caches, rate limits, the users log, today's visitor count) lives in memory in
-one process; `data/` holds the users log, the search counter and the daily visitor totals.
+- `app/`: pages and routes, one folder per URL (`u/` profiles, `p/` projects, `compare/`, `docs/`, `api/`, `mcp/`, `og/` card images, `badge/`). Styles are in `app/styles/`.
+- `components/`: the pieces pages are built from (search form, cards, buttons, badge editor).
+- `lib/`: Modrinth and CurseForge lookups (`platforms.ts`), caching, rate limits, the API and MCP answers, card images.
+- `data/`: the users log, search counter and daily visitor totals. Everything else is kept in memory.
