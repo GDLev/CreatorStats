@@ -11,7 +11,7 @@ export default function PlatformCard({ platform, d }: { platform: Platform; d: C
   if (!d.found) return (
     <section className={`card ${platform}`}>
       <h2><PlatformIcon platform={platform} />{label}</h2>
-      <p className="empty">{d.error ? `Couldn't reach ${label} right now.` : "No user found."}</p>
+      <p className="empty">{d.error ? `Couldn't reach ${label} right now` : "No user found"}</p>
     </section>
   );
   return (
@@ -34,7 +34,7 @@ export default function PlatformCard({ platform, d }: { platform: Platform; d: C
             </li>
           ))}
         </ScrollList>
-      ) : <p className="empty">No projects yet.</p>}
+      ) : <p className="empty">No projects yet</p>}
     </section>
   );
 }

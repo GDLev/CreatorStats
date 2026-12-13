@@ -30,4 +30,4 @@ export default function DocsHeader({ active }: { active: keyof typeof PAGES }) {
 }
 
 export const cacheText = (hours: number) =>
-  `Answers are cached for ${hours === 1 ? "an hour" : `${hours} hours`}.`;
+  `Answers are cached for ${hours === 1 ? "an hour" : `${hours} hours`}`;

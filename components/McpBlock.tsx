@@ -12,9 +12,9 @@ import type { Preview } from "@/lib/example";
 const STORE = "cs-provider";
 
 function Answer({ d, name }: { d: Preview; name: string }) {
-  if (d.status === 404) return <p>I can&apos;t find {name}.</p>;
-  if (d.status !== 200) return <p>Try again in a minute.</p>;
-  return <p>{name} has <b>{Number(d.body.total_downloads || 0).toLocaleString("en-US")}</b> downloads.</p>;
+  if (d.status === 404) return <p>I can&apos;t find {name}</p>;
+  if (d.status !== 200) return <p>Try again in a minute</p>;
+  return <p>{name} has <b>{Number(d.body.total_downloads || 0).toLocaleString("en-US")}</b> downloads</p>;
 }
 
 export default function McpBlock({ origin, shown, busy }: { origin: string; shown: { d: Preview; name: string }; busy: boolean }) {

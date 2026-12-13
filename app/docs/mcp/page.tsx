@@ -29,29 +29,29 @@ export default async function McpDocs() {
         <CodeBlock code={url} />
 
         <h2>Connect</h2>
-        <p><b>Claude Code</b>: run this once.</p>
+        <p><b>Claude Code</b>: run this once</p>
         <CodeBlock code={`claude mcp add --transport http creatorstats ${url}`} />
-        <p><b>Claude (desktop or web)</b>: open Settings, then Connectors, choose Add custom connector, and paste the address above.</p>
+        <p><b>Claude (desktop or web)</b>: open Settings, then Connectors, choose Add custom connector, and paste the address above</p>
         <p><b>Other clients</b> (Cursor, VS Code, Windsurf…) take a JSON entry like this:</p>
         <CodeBlock code={JSON.stringify({ mcpServers: { creatorstats: { type: "http", url } } }, null, 2)} />
 
         <h2>Tools</h2>
         <h3>get_creator_stats</h3>
-        <p>Downloads and stars for a creator on Modrinth and CurseForge, with their top projects.</p>
+        <p>Downloads and stars for a creator on Modrinth and CurseForge, with their top projects</p>
         <table className="params">
           <thead><tr><th>Argument</th><th>Description</th></tr></thead>
           <tbody>
-            <tr><td><code>username</code></td><td>Modrinth username, also used for CurseForge.</td></tr>
+            <tr><td><code>username</code></td><td>Modrinth username, also used for CurseForge</td></tr>
             <tr><td><code>curseforge_username</code></td><td>Optional. CurseForge username, when it differs.</td></tr>
           </tbody>
         </table>
         <h3>get_project_stats</h3>
-        <p>Downloads and stars for one project, with downloads for its latest versions.</p>
+        <p>Downloads and stars for one project, with downloads for its latest versions</p>
         <table className="params">
           <thead><tr><th>Argument</th><th>Description</th></tr></thead>
           <tbody>
-            <tr><td><code>platform</code></td><td><code>modrinth</code> or <code>curseforge</code>.</td></tr>
-            <tr><td><code>id</code></td><td>Modrinth slug or id, or the numeric CurseForge project id.</td></tr>
+            <tr><td><code>platform</code></td><td><code>modrinth</code> or <code>curseforge</code></td></tr>
+            <tr><td><code>id</code></td><td>Modrinth slug or id, or the numeric CurseForge project id</td></tr>
             <tr><td><code>twin_id</code></td><td>Optional. Id on the other platform, or <code>none</code>.</td></tr>
           </tbody>
         </table>
@@ -64,7 +64,7 @@ export default async function McpDocs() {
         </ul>
 
         <h2>Caching</h2>
-        <p>{cacheText(API_TTL / 3600000)} The cache is shared with the JSON API.</p>
+        <p>{cacheText(API_TTL / 3600000)}. The cache is shared with the JSON API.</p>
 
         <h2>Rate limits</h2>
         <p>Each client can send {RATE.mcp} messages a minute; a batch counts each message in it. Over the limit, the server answers <code>429 Too Many Requests</code> with a <code>Retry-After</code> header and a JSON-RPC error saying how long to wait. The MCP server and the JSON API have separate limits.</p>

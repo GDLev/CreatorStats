@@ -36,7 +36,7 @@ export default function VersionCard({ platform, p }: { platform: Platform; p: Pr
           </ol>
           {p.versionCount > p.versions.length && <p className="more">latest {p.versions.length} of {fmt(p.versionCount)} {what}</p>}
         </>
-      ) : <p className="empty">No {what} published yet.</p>}
+      ) : <p className="empty">No {what} published yet</p>}
     </section>
   );
 }

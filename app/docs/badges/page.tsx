@@ -29,7 +29,7 @@ export default async function BadgeDocs({ searchParams }: { searchParams: Promis
     <>
       <DocsHeader active="badges" />
       <article className="doc">
-        <p className="lead">Show your downloads in a README, on a mod page or on your own site.</p>
+        <p className="lead">Show your downloads in a README, on a mod page or on your own site</p>
         <BadgeEditor key={JSON.stringify(start)} origin={o} start={start} />
 
         <h2>Addresses</h2>
@@ -40,13 +40,13 @@ export default async function BadgeDocs({ searchParams }: { searchParams: Promis
         <table className="params">
           <thead><tr><th>Option</th><th>Description</th></tr></thead>
           <tbody>
-            <tr><td><code>metric</code></td><td><code>downloads</code> (default) or <code>stars</code>.</td></tr>
-            <tr><td><code>format</code></td><td><code>full</code> for the whole number (118,095) instead of the short one (118k).</td></tr>
-            <tr><td><code>style</code></td><td><code>flat</code> (default) or <code>flat-square</code>.</td></tr>
-            <tr><td><code>label</code></td><td>Text on the left, up to 40 characters.</td></tr>
+            <tr><td><code>metric</code></td><td><code>downloads</code> (default) or <code>stars</code></td></tr>
+            <tr><td><code>format</code></td><td><code>full</code> for the whole number (118,095) instead of the short one (118k)</td></tr>
+            <tr><td><code>style</code></td><td><code>flat</code> (default) or <code>flat-square</code></td></tr>
+            <tr><td><code>label</code></td><td>Text on the left, up to 40 characters</td></tr>
           </tbody>
         </table>
-        <p>Badges update every hour.</p>
+        <p>Badges update every hour</p>
       </article>
     </>
   );

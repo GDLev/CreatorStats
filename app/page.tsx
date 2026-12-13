@@ -27,7 +27,7 @@ export default async function Home() {
   return (
     <>
       <h1>CreatorStats</h1>
-      <p className="sub">Enter a username to see Modrinth and CurseForge downloads and top projects.</p>
+      <p className="sub">Enter a username to see Modrinth and CurseForge downloads and top projects</p>
       <HomeHero origin={await origin()} example={ex ? { status: ex.status, body: { total_downloads: ex.body.total_downloads } } : FALLBACK} />
     </>
   );

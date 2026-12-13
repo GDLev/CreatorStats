@@ -4,5 +4,5 @@ import type { Metadata } from "next";
 export const metadata: Metadata = { title: "Project not found · CreatorStats" };
 
 export default function ProjectNotFound() {
-  return <p className="empty">No such project.</p>;
+  return <p className="empty">No such project</p>;
 }

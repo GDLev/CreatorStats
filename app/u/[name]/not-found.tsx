@@ -9,5 +9,5 @@ export async function generateMetadata({ params }: { params: Promise<{ name: str
 }
 
 export default function CreatorNotFound() {
-  return <p className="empty">Nobody has this name on Modrinth or CurseForge.</p>;
+  return <p className="empty">Nobody has this name on Modrinth or CurseForge</p>;
 }

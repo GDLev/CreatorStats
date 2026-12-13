@@ -69,7 +69,7 @@ export default async function ApiDocs() {
 
         <h2>Creator</h2>
         <h3><span className="method">GET</span>/api/v1/creator/{"{username}"}</h3>
-        <p>Downloads and stars on both platforms, plus the top 5 projects on each, sorted by downloads.</p>
+        <p>Downloads and stars on both platforms, plus the top 5 projects on each, sorted by downloads</p>
         <table className="params">
           <thead><tr><th>Parameter</th><th>Description</th></tr></thead>
           <tbody>
@@ -85,13 +85,13 @@ export default async function ApiDocs() {
         <table className="params">
           <thead><tr><th>Parameter</th><th>Description</th></tr></thead>
           <tbody>
-            <tr><td><code>platform</code></td><td><code>modrinth</code> or <code>curseforge</code>.</td></tr>
-            <tr><td><code>id</code></td><td>Modrinth slug or id, or the numeric CurseForge project id.</td></tr>
+            <tr><td><code>platform</code></td><td><code>modrinth</code> or <code>curseforge</code></td></tr>
+            <tr><td><code>id</code></td><td>Modrinth slug or id, or the numeric CurseForge project id</td></tr>
             <tr><td><code>twin</code></td><td>Optional. Id of the same project on the other platform, or <code>none</code> to leave it out.</td></tr>
           </tbody>
         </table>
         <CodeBlock code={`curl ${base}/project/modrinth/better-mc-screenshots`} />
-        <p>Each version in <code>latest_versions</code> has <code>name</code>, <code>downloads</code>, <code>date</code>, <code>minecraft</code>, <code>loaders</code>, <code>type</code> and <code>url</code>.</p>
+        <p>Each version in <code>latest_versions</code> has <code>name</code>, <code>downloads</code>, <code>date</code>, <code>minecraft</code>, <code>loaders</code>, <code>type</code> and <code>url</code></p>
 
         <h2>Caching</h2>
         <p>{cacheText(API_TTL / 3600000)}</p>
@@ -99,14 +99,14 @@ export default async function ApiDocs() {
 
         <h2>Rate limits</h2>
         <p>Each client can make {RATE.api} requests a minute. Over the limit, the API answers <code>429 Too Many Requests</code> with a <code>Retry-After</code> header giving the seconds to wait.</p>
-        <p>Every answer carries <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code> and <code>X-RateLimit-Reset</code>, the seconds until the full allowance is back.</p>
+        <p>Every answer carries <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code> and <code>X-RateLimit-Reset</code>, the seconds until the full allowance is back</p>
         <CodeBlock code={TOO_MANY} />
 
         <h2>Errors</h2>
         <p>Errors come back as <code>{"{ \"error\": \"…\" }"}</code> with a status code:</p>
         <ul>
-          <li><code>400</code> a parameter is missing or wrong.</li>
-          <li><code>404</code> no such creator or project.</li>
+          <li><code>400</code> a parameter is missing or wrong</li>
+          <li><code>404</code> no such creator or project</li>
           <li><code>502</code> Modrinth or CurseForge could not be reached. Try again in a minute.</li>
         </ul>
         <p>The older <code>/api/{"{username}"}</code> address still works and returns the raw format the site uses internally. New code should use <code>/api/v1</code>.</p>

@@ -63,13 +63,13 @@ export default async function ProjectPage(props: Props) {
   if (!p.found && !p.error) return (
     <>
       <p className="crumb"><NavLink href="/">← CreatorStats</NavLink></p>
-      <p className="empty">{`No ${LABEL[pl]} project “${ref}”.`}</p>
+      <p className="empty">{`No ${LABEL[pl]} project “${ref}”`}</p>
     </>
   );
   if (!p.found) return (
     <>
       <p className="crumb"><NavLink href="/">← CreatorStats</NavLink></p>
-      <p className="empty">Couldn&apos;t reach {LABEL[pl]} right now.</p>
+      <p className="empty">Couldn&apos;t reach {LABEL[pl]} right now</p>
     </>
   );
   // Discord fetches the page first, then the image: start rendering the animation now so it's ready.

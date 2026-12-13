@@ -5,4 +5,4 @@ export function SiteTitle() {
   return <h1><NavLink href="/" style={{ textDecoration: "none" }}>CreatorStats</NavLink></h1>;
 }
 
-export const Tagline = () => <p className="sub">Modrinth + CurseForge downloads for a creator.</p>;
+export const Tagline = () => <p className="sub">Modrinth + CurseForge downloads for a creator</p>;

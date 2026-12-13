@@ -85,7 +85,7 @@ export default async function Compare(props: Props) {
   const head = (
     <>
       <SiteTitle />
-      <p className="sub">Compare two creators&apos; Modrinth + CurseForge downloads.</p>
+      <p className="sub">Compare two creators&apos; Modrinth + CurseForge downloads</p>
     </>
   );
   if (!a || !b) return <>{head}<CompareForm a={a} cfa={cfa} /></>;
