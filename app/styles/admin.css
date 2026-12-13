@@ -13,3 +13,5 @@
 .adm-mute,.adm-miss{color:var(--mute)}.adm-miss{font-weight:500}
 .adm-where{display:inline-flex;gap:5px}
 .adm-where i{width:9px;height:9px;border-radius:50%}.adm-where .mr{background:var(--mr)}.adm-where .cf{background:var(--cf)}
+.adm-barcell{width:40%}.adm-barcell i{display:block;height:8px;min-width:2px;border-radius:99px;background:var(--mr)}
+.adm-days td:nth-child(2){font-weight:600}
