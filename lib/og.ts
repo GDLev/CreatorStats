@@ -1,6 +1,5 @@
 // Discord / OpenGraph cards: a creator's or a project's stats drawn as a 1200x630 PNG, or an animated WebP.
 import { renderCard, renderCompareCard, renderHomeCard } from "./og-card.js";
-import { EXAMPLE_USER } from "./example";
 import { cached, CACHE_MS, displayName, stats, projectPair, OTHER, type Pair, type Platform } from "./platforms";
 import { shared } from "./store";
 
@@ -77,11 +76,7 @@ export function compareImageUrl(origin: string, a: string, cfa: string, b: strin
   return `${origin}/og/compare/${encodeURIComponent(a)}/${encodeURIComponent(b)}.png?${q}`;
 }
 
-// The home page's card, with the example creator's live numbers.
-export const ogHomeImage = (host: string) =>
-  renderOnce(`ogh:${host.toLowerCase()}`, async () => {
-    const s = await stats(EXAMPLE_USER, EXAMPLE_USER);
-    return renderHomeCard(displayName(s, EXAMPLE_USER), s, host);
-  });
+// The home page's card (no creator in it; the host is printed on it).
+export const ogHomeImage = (host: string) => renderOnce(`ogh:${host.toLowerCase()}`, () => renderHomeCard(host));
 
 export const homeImageUrl = (origin: string) => `${origin}/banner.png?v=${version()}`;
