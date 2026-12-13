@@ -7,14 +7,8 @@
 **Modrinth + CurseForge downloads for any Minecraft creator, in one place.**
 
 [![Website](https://img.shields.io/badge/website-creatorstats.gdlev.dev-1bd96a?style=flat-square)](https://creatorstats.gdlev.dev)
-[![GDLev downloads](https://creatorstats.gdlev.dev/badge/GDLev.svg?style=flat-square&label=GDLev%20downloads)](https://creatorstats.gdlev.dev/u/GDLev)
-[![JSON API](https://img.shields.io/badge/JSON%20API-free-3b5bdb?style=flat-square)](https://creatorstats.gdlev.dev/docs/api)
-[![MCP server](https://img.shields.io/badge/MCP-server-f16436?style=flat-square)](https://creatorstats.gdlev.dev/docs/mcp)
-<br>
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs)](https://nextjs.org)
-[![React](https://img.shields.io/badge/React-19-149eca?style=flat-square&logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A520.9-5fa04e?style=flat-square&logo=nodedotjs&logoColor=white)](https://nodejs.org)
 
 </div>
 
