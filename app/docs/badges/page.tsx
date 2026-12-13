@@ -6,6 +6,7 @@ import DocsHeader from "@/components/DocsHeader";
 import { EXAMPLE_USER } from "@/lib/example";
 import { query, type SearchParams } from "@/lib/route";
 import { origin } from "@/lib/site";
+import { visit } from "@/lib/visitors";
 
 export const metadata: Metadata = {
   title: "Badges · CreatorStats",
@@ -21,6 +22,7 @@ function startFrom(sp: SearchParams): BadgeStart {
 }
 
 export default async function BadgeDocs({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  await visit();
   const sp = await searchParams, o = await origin(), start = startFrom(sp);
   return (
     <>

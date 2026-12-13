@@ -8,6 +8,7 @@ import type { Stats } from "./platforms";
 export type Entry = {
   name: string; checks: number; embeds: number; first: string; last?: string; cf?: string;
   modrinth?: boolean; curseforge?: boolean; downloads?: number; stars?: number | null;
+  people?: number; // different people who opened this profile, each counted once a day (lib/visitors.ts)
 };
 
 const FILE = process.env.USERS_FILE || path.join(/* turbopackIgnore: true */ process.cwd(), "data", "users.json");
@@ -42,6 +43,14 @@ export function recordUser(name: string, cf: string, s: Stats, kind: "page" | "e
     modrinth: !!s.mr?.found, curseforge: !!s.cf?.found, downloads: s.total, stars: s.stars,
   });
   state.users.set(key, u);
+  save();
+}
+
+// One more person opened this creator's page today (lib/visitors.ts decides who is new).
+export function addPerson(name: string) {
+  const u = state.users.get(name.toLowerCase());
+  if (!u) return;
+  u.people = (u.people || 0) + 1;
   save();
 }
 

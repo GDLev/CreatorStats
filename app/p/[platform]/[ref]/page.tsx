@@ -14,6 +14,7 @@ import { LABEL, OTHER, projectPair, type Pair, type Platform } from "@/lib/platf
 import { query, queryString, segment, type SearchParams } from "@/lib/route";
 import { origin } from "@/lib/site";
 import { profilePath } from "@/lib/paths";
+import { visit } from "@/lib/visitors";
 
 type Props = { params: Promise<{ platform: string; ref: string }>; searchParams: Promise<SearchParams> };
 
@@ -51,6 +52,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function ProjectPage(props: Props) {
+  await visit();
   const { pl, ref, otherRef, animated, back } = await read(props);
   const pair = await load(pl, ref, otherRef), p = pair[pl];
   // No such project: proxy.ts sends this with a 404.

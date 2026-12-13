@@ -15,6 +15,7 @@ import { displayName, stats, type Stats } from "@/lib/platforms";
 import { query, queryString, segment, type SearchParams } from "@/lib/route";
 import { origin } from "@/lib/site";
 import { recordUser } from "@/lib/users";
+import { visit } from "@/lib/visitors";
 
 type Props = { params: Promise<{ name: string }>; searchParams: Promise<SearchParams> };
 
@@ -49,6 +50,7 @@ export default async function Profile(props: Props) {
   const { name, cf, animated } = await read(props);
   const s = await load(name, cf);
   recordUser(name, cf, s, "page");
+  await visit([name]);
   // Nobody by that name: proxy.ts sends this with a 404.
   if (missing(s)) return (
     <>

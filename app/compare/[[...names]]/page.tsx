@@ -15,6 +15,7 @@ import { query, segment, type SearchParams } from "@/lib/route";
 import { recordUser } from "@/lib/users";
 import { compareImageUrl } from "@/lib/og";
 import { origin } from "@/lib/site";
+import { visit } from "@/lib/visitors";
 
 type Props = { params: Promise<{ names?: string[] }>; searchParams: Promise<SearchParams> };
 
@@ -91,6 +92,7 @@ export default async function Compare(props: Props) {
 
   const [sa, sb] = await Promise.all([load(a, cfa), load(b, cfb)]);
   for (const [n, c, s] of [[a, cfa, sa], [b, cfb, sb]] as const) if (!missing(s)) recordUser(n, c, s, "page");
+  await visit([a, b]);
   const na = displayName(sa, a), nb = displayName(sb, b);
 
   const rows: Row[] = [

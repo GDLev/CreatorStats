@@ -7,6 +7,7 @@ import { API_TTL } from "@/lib/api";
 import { EXAMPLE_USER } from "@/lib/example";
 import { RATE } from "@/lib/rate-limit";
 import { origin } from "@/lib/site";
+import { visit } from "@/lib/visitors";
 
 export const metadata: Metadata = {
   title: "JSON API · CreatorStats",
@@ -57,6 +58,7 @@ Retry-After: 7
 }`;
 
 export default async function ApiDocs() {
+  await visit();
   const base = `${await origin()}/api/v1`;
   return (
     <>

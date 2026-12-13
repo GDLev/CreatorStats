@@ -8,6 +8,7 @@ import { EXAMPLE_USER } from "@/lib/example";
 import { PROTOCOLS } from "@/lib/mcp";
 import { RATE } from "@/lib/rate-limit";
 import { origin } from "@/lib/site";
+import { visit } from "@/lib/visitors";
 
 export const metadata: Metadata = {
   title: "MCP server · CreatorStats",
@@ -18,6 +19,7 @@ export const viewport: Viewport = { themeColor: "#1bd96a" };
 const list = (xs: string[]) => xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1];
 
 export default async function McpDocs() {
+  await visit();
   const url = `${await origin()}/mcp`;
   return (
     <>
