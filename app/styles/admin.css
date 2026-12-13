@@ -1,6 +1,5 @@
 /* /admin: the owner's stats page */
 .adm-totals{margin-top:4px}
-.adm-note{color:var(--mute);font-size:13px;margin:10px 0 0}
 .adm-h{font-size:17px;letter-spacing:-.01em;margin:34px 0 10px}
 .adm-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .adm-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}

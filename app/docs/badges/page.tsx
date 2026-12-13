@@ -29,7 +29,7 @@ export default async function BadgeDocs({ searchParams }: { searchParams: Promis
     <>
       <DocsHeader active="badges" />
       <article className="doc">
-        <p className="lead">Show your downloads in a README, on a mod page or on your own site. Pick what the badge shows, then copy it.</p>
+        <p className="lead">Show your downloads in a README, on a mod page or on your own site.</p>
         <BadgeEditor key={JSON.stringify(start)} origin={o} start={start} />
 
         <h2>Addresses</h2>
@@ -46,7 +46,7 @@ export default async function BadgeDocs({ searchParams }: { searchParams: Promis
             <tr><td><code>label</code></td><td>Text on the left, up to 40 characters.</td></tr>
           </tbody>
         </table>
-        <p>Badges are updated every hour, from the same cache as the <a href="/docs/api">JSON API</a>. A name nobody has gives a grey <code>not found</code> badge rather than a broken image.</p>
+        <p>Badges update every hour.</p>
       </article>
     </>
   );

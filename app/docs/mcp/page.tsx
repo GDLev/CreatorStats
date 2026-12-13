@@ -2,7 +2,6 @@
 import type { Metadata, Viewport } from "next";
 import CodeBlock from "@/components/CodeBlock";
 import DocsHeader, { cacheText } from "@/components/DocsHeader";
-import NavLink from "@/components/NavLink";
 import { API_TTL } from "@/lib/api";
 import { EXAMPLE_USER } from "@/lib/example";
 import { PROTOCOLS } from "@/lib/mcp";
@@ -56,7 +55,6 @@ export default async function McpDocs() {
             <tr><td><code>twin_id</code></td><td>Optional. Id on the other platform, or <code>none</code>.</td></tr>
           </tbody>
         </table>
-        <p>Both tools return the same data as the <NavLink href="/docs/api">JSON API</NavLink>.</p>
 
         <h2>Things to ask</h2>
         <ul>
@@ -66,7 +64,7 @@ export default async function McpDocs() {
         </ul>
 
         <h2>Caching</h2>
-        <p>The MCP server and the JSON API share one cache. {cacheText(API_TTL / 3600000)}</p>
+        <p>{cacheText(API_TTL / 3600000)} The cache is shared with the JSON API.</p>
 
         <h2>Rate limits</h2>
         <p>Each client can send {RATE.mcp} messages a minute; a batch counts each message in it. Over the limit, the server answers <code>429 Too Many Requests</code> with a <code>Retry-After</code> header and a JSON-RPC error saying how long to wait. The MCP server and the JSON API have separate limits.</p>

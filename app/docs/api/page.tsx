@@ -2,7 +2,6 @@
 import type { Metadata, Viewport } from "next";
 import CodeBlock from "@/components/CodeBlock";
 import DocsHeader, { cacheText } from "@/components/DocsHeader";
-import NavLink from "@/components/NavLink";
 import { API_TTL } from "@/lib/api";
 import { EXAMPLE_USER } from "@/lib/example";
 import { RATE } from "@/lib/rate-limit";
@@ -94,14 +93,12 @@ export default async function ApiDocs() {
         <CodeBlock code={`curl ${base}/project/modrinth/better-mc-screenshots`} />
         <p>Each version in <code>latest_versions</code> has <code>name</code>, <code>downloads</code>, <code>date</code>, <code>minecraft</code>, <code>loaders</code>, <code>type</code> and <code>url</code>.</p>
 
-        <p>The same numbers as README badges, with an editor, are on the <NavLink href="/docs/badges">Badges</NavLink> tab.</p>
-
         <h2>Caching</h2>
         <p>{cacheText(API_TTL / 3600000)}</p>
         <p>Every answer says when it was stored in <code>cache.cached_at</code> and when it will be looked up again in <code>cache.expires_at</code>. The same information is in the <code>X-Cache</code> (<code>HIT</code> or <code>MISS</code>), <code>Age</code> and <code>Cache-Control</code> headers.</p>
 
         <h2>Rate limits</h2>
-        <p>Each client can make {RATE.api} requests a minute. Short bursts are fine: the allowance refills steadily rather than all at once at the end of a minute. Over the limit, the API answers <code>429 Too Many Requests</code> with a <code>Retry-After</code> header giving the seconds to wait.</p>
+        <p>Each client can make {RATE.api} requests a minute. Over the limit, the API answers <code>429 Too Many Requests</code> with a <code>Retry-After</code> header giving the seconds to wait.</p>
         <p>Every answer carries <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code> and <code>X-RateLimit-Reset</code>, the seconds until the full allowance is back.</p>
         <CodeBlock code={TOO_MANY} />
 

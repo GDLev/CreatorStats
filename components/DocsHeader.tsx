@@ -30,4 +30,4 @@ export default function DocsHeader({ active }: { active: keyof typeof PAGES }) {
 }
 
 export const cacheText = (hours: number) =>
-  `Answers are kept in memory for ${hours === 1 ? "an hour" : `${hours} hours`}, so asking again within that time is instant and does not hit Modrinth or CurseForge. If one of them could not be reached, the answer is kept for a minute only.`;
+  `Answers are cached for ${hours === 1 ? "an hour" : `${hours} hours`}.`;

@@ -22,12 +22,10 @@ export default async function Admin() {
   return (
     <>
       <SiteTitle />
-      <p className="sub">Only you can see this page.</p>
 
       <div className="totals adm-totals">
         <div className="grand"><b>{fmt(today)}</b>people today</div>
       </div>
-      <p className="adm-note">Each person is counted once a day. Bots and link previews don&apos;t count.</p>
 
       {days.length > 0 && (
         <>
