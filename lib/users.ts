@@ -5,7 +5,7 @@ import path from "node:path";
 import { shared } from "./store";
 import type { Stats } from "./platforms";
 
-type Entry = {
+export type Entry = {
   name: string; checks: number; embeds: number; first: string; last?: string; cf?: string;
   modrinth?: boolean; curseforge?: boolean; downloads?: number; stars?: number | null;
 };
@@ -44,3 +44,6 @@ export function recordUser(name: string, cf: string, s: Stats, kind: "page" | "e
   state.users.set(key, u);
   save();
 }
+
+// Everyone looked up so far, for the sitemap and the owner's stats page.
+export const allUsers = (): readonly Entry[] => [...state.users.values()];
