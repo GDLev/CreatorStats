@@ -92,7 +92,7 @@ export default async function Compare(props: Props) {
 
   const [sa, sb] = await Promise.all([load(a, cfa), load(b, cfb)]);
   for (const [n, c, s] of [[a, cfa, sa], [b, cfb, sb]] as const) if (!missing(s)) recordUser(n, c, s, "page");
-  await visit([a, b]);
+  await visit();
   const na = displayName(sa, a), nb = displayName(sb, b);
 
   const rows: Row[] = [

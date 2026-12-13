@@ -54,7 +54,7 @@ export default async function Profile(props: Props) {
   const { name, cf, animated } = await read(props);
   const s = await load(name, cf);
   recordUser(name, cf, s, "page");
-  await visit([name]);
+  await visit();
   // Nobody by that name: proxy.ts sends this with a 404.
   if (missing(s)) return (
     <>

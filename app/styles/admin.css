@@ -8,10 +8,6 @@
 .adm-table tr:last-child>*{border-bottom:0}
 .adm-table thead th{font-size:12px;font-weight:600;color:var(--mute)}
 .adm-table th[scope=row],.adm-table thead th:first-child{text-align:left}
-.adm-table th[scope=row]{font-weight:600;max-width:260px;overflow:hidden;text-overflow:ellipsis}
-.adm-table th a{text-decoration:none}.adm-table th a:hover{text-decoration:underline}
-.adm-mute,.adm-miss{color:var(--mute)}.adm-miss{font-weight:500}
-.adm-where{display:inline-flex;gap:5px}
-.adm-where i{width:9px;height:9px;border-radius:50%}.adm-where .mr{background:var(--mr)}.adm-where .cf{background:var(--cf)}
+.adm-table th[scope=row]{font-weight:600}
 .adm-barcell{width:40%}.adm-barcell i{display:block;height:8px;min-width:2px;border-radius:99px;background:var(--mr)}
 .adm-days td:nth-child(2){font-weight:600}

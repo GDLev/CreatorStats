@@ -8,10 +8,9 @@ import path from "node:path";
 import { headers } from "next/headers";
 import { clientIp } from "./rate-limit";
 import { shared } from "./store";
-import { addPerson } from "./users";
 
-export type Day = { people: number; views: number };
-type Saved = { day: string; salt: string; seen: string[]; pairs: string[]; days: Record<string, Day> };
+export type Day = { people: number };
+type Saved = { day: string; salt: string; seen: string[]; days: Record<string, Day> };
 
 const FILE = process.env.VISITORS_FILE || path.join(/* turbopackIgnore: true */ process.cwd(), "data", "visitors.json");
 const KEEP_DAYS = 400;
@@ -29,8 +28,8 @@ const state = shared("visitors", () => {
     day: fresh ? saved!.day : today(),
     salt: fresh ? saved!.salt : randomBytes(16).toString("hex"),
     seen: new Set(fresh ? saved!.seen : []),
-    pairs: new Set(fresh ? saved!.pairs : []),
-    days: saved?.days || {},
+    // Older files also kept pages opened and per-profile pairs: only the people count is kept now.
+    days: Object.fromEntries(Object.entries(saved?.days || {}).map(([k, v]) => [k, { people: v.people || 0 }])) as Record<string, Day>,
     timer: null as NodeJS.Timeout | null,
   };
 });
@@ -38,7 +37,7 @@ const state = shared("visitors", () => {
 function rollOver() {
   const d = today();
   if (state.day === d) return;
-  Object.assign(state, { day: d, salt: randomBytes(16).toString("hex"), seen: new Set(), pairs: new Set() });
+  Object.assign(state, { day: d, salt: randomBytes(16).toString("hex"), seen: new Set() });
   const keys = Object.keys(state.days).sort();
   for (const k of keys.slice(0, Math.max(0, keys.length - KEEP_DAYS))) delete state.days[k];
 }
@@ -47,7 +46,7 @@ function save() {
   if (state.timer) return;
   state.timer = setTimeout(async () => {
     state.timer = null;
-    const out: Saved = { day: state.day, salt: state.salt, seen: [...state.seen], pairs: [...state.pairs], days: state.days };
+    const out: Saved = { day: state.day, salt: state.salt, seen: [...state.seen], days: state.days };
     try {
       await fs.promises.mkdir(path.dirname(FILE), { recursive: true });
       await fs.promises.writeFile(FILE + ".tmp", JSON.stringify(out));
@@ -56,19 +55,15 @@ function save() {
   }, 2000);
 }
 
-// One page shown to a person. `profiles`: the creators on that page; each counts its own people too.
-export function recordVisit(headers: Headers, profiles: string[] = []) {
+// One page shown to a person.
+export function recordVisit(headers: Headers) {
   const ua = headers.get("user-agent") || "";
   if (!ua || BOT.test(ua) || headers.get("next-router-prefetch") || headers.get("purpose") === "prefetch") return;
   rollOver();
   const id = createHash("sha256").update(`${state.salt}|${clientIp(headers)}|${ua}`).digest("hex").slice(0, 16);
-  const d = (state.days[state.day] ??= { people: 0, views: 0 });
-  d.views++;
-  if (!state.seen.has(id)) { state.seen.add(id); d.people++; }
-  for (const p of profiles) {
-    const key = `${p.toLowerCase()}|${id}`;
-    if (!state.pairs.has(key)) { state.pairs.add(key); addPerson(p); }
-  }
+  if (state.seen.has(id)) return;
+  state.seen.add(id);
+  (state.days[state.day] ??= { people: 0 }).people++;
   save();
 }
 
@@ -79,4 +74,4 @@ export function visitorDays(): [string, Day][] {
 }
 
 // For pages: counts the request being rendered.
-export async function visit(profiles: string[] = []) { recordVisit(await headers(), profiles); }
+export async function visit() { recordVisit(await headers()); }
