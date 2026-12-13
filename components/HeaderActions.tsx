@@ -1,10 +1,11 @@
 "use client";
 // Header actions on profile and project pages: a "Badge" button whose popover holds the README badge, a copy
-// button and a link to the editor, and (on profiles) a link to compare this creator with another.
+// button and a link to the editor, a button that copies the page's address, and (on profiles) a link to compare
+// this creator with another.
 import { useEffect, useRef, useState } from "react";
 import CopyButton from "./CopyButton";
 import NavLink from "./NavLink";
-import { BadgeIcon, CompareIcon } from "./icons";
+import { BadgeIcon, CompareIcon, LinkIcon } from "./icons";
 
 export default function HeaderActions({ src, href, editor, compare }: { src: string; href: string; editor: string; compare?: string }) {
   const [open, setOpen] = useState(false);
@@ -21,6 +22,7 @@ export default function HeaderActions({ src, href, editor, compare }: { src: str
 
   return (
     <div className="hacts">
+      <CopyButton className="hact" text={href} label={<><LinkIcon />Copy link</>} />
       {compare && <NavLink className="hact" href={compare}><CompareIcon />Compare</NavLink>}
       <div className="hpop" ref={wrap}>
         <button type="button" className="hact" ref={btn} aria-expanded={open} aria-controls="badge-pop" onClick={() => setOpen(o => !o)}>

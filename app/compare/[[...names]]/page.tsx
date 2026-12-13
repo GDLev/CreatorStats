@@ -4,6 +4,8 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import type { Metadata, Viewport } from "next";
 import CompareForm from "@/components/CompareForm";
+import CopyButton from "@/components/CopyButton";
+import { LinkIcon } from "@/components/icons";
 import NavLink from "@/components/NavLink";
 import { SiteTitle } from "@/components/SiteTitle";
 import { fmt } from "@/lib/format";
@@ -143,6 +145,7 @@ export default async function Compare(props: Props) {
             </tr>
           </tbody>
         </table>
+        <div className="cmp-acts"><CopyButton className="hact" text={`${await origin()}${comparePath(a, cfa, b, cfb)}`} label={<><LinkIcon />Copy link</>} /></div>
         {unreachable && <p className="cmp-note">Modrinth or CurseForge didn&apos;t answer, so some numbers are missing. Try again in a minute.</p>}
       </section>
     </>

@@ -30,6 +30,7 @@
 .cmp-table td.a{color:var(--ca)}.cmp-table td.b{color:var(--cb)}
 .cmp-table td a{text-decoration:none;font-weight:600;font-size:14px}.cmp-table td a:hover{text-decoration:underline}
 .cmp-sub{display:block;font-size:12px;color:var(--mute)}
+.cmp-acts{display:flex;justify-content:flex-end;margin-top:12px}
 .cmp-note{color:var(--mute);font-size:13px;margin-top:12px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (max-width:560px){
