@@ -5,13 +5,20 @@ import { EXAMPLE_USER, FALLBACK } from "@/lib/example";
 import { origin } from "@/lib/site";
 import { visit } from "@/lib/visitors";
 import { HOME } from "@/lib/seo";
+import { homeImageUrl } from "@/lib/og";
 
-export const metadata: Metadata = {
-  title: HOME.title,
-  description: HOME.description,
-  openGraph: { siteName: "CreatorStats", title: "CreatorStats", description: HOME.description },
-  twitter: { title: "CreatorStats", description: HOME.description },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const o = await origin(), img = homeImageUrl(o);
+  return {
+    title: HOME.title,
+    description: HOME.description,
+    openGraph: {
+      siteName: "CreatorStats", type: "website", title: "CreatorStats", description: HOME.description, url: `${o}/`,
+      images: [{ url: img, type: "image/png", width: 1200, height: 630, alt: "CreatorStats: Modrinth and CurseForge download stats for any creator" }],
+    },
+    twitter: { card: "summary_large_image", title: "CreatorStats", description: HOME.description, images: [img] },
+  };
+}
 export const viewport: Viewport = { themeColor: "#1bd96a" };
 
 export default async function Home() {
