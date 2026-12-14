@@ -6,9 +6,5 @@ GNU Affero General Public License version 3 (see LICENSE), with the additional t
 
 Additional term under section 7(b) of the GNU Affero General Public License version 3
 
-Every copy of this program, modified or not, that is run so that people can use it over a network
-must keep, on every page it shows, a visible author attribution with a working link to
-https://gdlev.dev, such as the footer line "made with ❤️ by GDLev" that the program shows.
-The wording and styling may change, as long as the attribution stays readable and the link works.
-
-If you modify this program, you may not remove this additional term from your version.
+Any website running this program, modified or not, must keep a visible attribution with a link
+to https://gdlev.dev.

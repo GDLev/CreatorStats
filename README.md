@@ -60,5 +60,5 @@ Settings go in `.env` (read by Next.js):
 ## License
 
 CreatorStats is licensed under the [GNU AGPL-3.0](LICENSE), with one additional term under section 7(b)
-(see [NOTICE](NOTICE)): every copy that is run as a website must keep a visible "made with ❤️ by GDLev"
-attribution with a link to [gdlev.dev](https://gdlev.dev).
+(see [NOTICE](NOTICE)): any website running it must keep a visible attribution with a link to
+[gdlev.dev](https://gdlev.dev).
