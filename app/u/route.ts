@@ -6,7 +6,6 @@ export function GET(req: Request) {
   if (!name) return new Response(null, { status: 302, headers: { Location: "/" } });
   const out = new URLSearchParams();
   if (cf && cf !== name) out.set("cf", cf);
-  if (q.has("animated")) out.set("animated", "");
-  const qs = out.toString().replace(/animated=(&|$)/, "animated$1");
+  const qs = out.toString();
   return new Response(null, { status: 302, headers: { Location: `/u/${encodeURIComponent(name)}${qs ? "?" + qs : ""}` } });
 }

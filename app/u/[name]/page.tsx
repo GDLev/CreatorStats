@@ -1,5 +1,4 @@
 // /u/<name>?cf=<curseforge name>: a creator's downloads and stars on Modrinth and CurseForge.
-// ?animated makes the Discord embed an animated WebP.
 import { cache } from "react";
 import type { Metadata, Viewport } from "next";
 import HeaderActions from "@/components/HeaderActions";
@@ -10,7 +9,7 @@ import SearchForm from "@/components/SearchForm";
 import { SiteTitle, Tagline } from "@/components/SiteTitle";
 import { fmt } from "@/lib/format";
 import { comparePath, profilePath } from "@/lib/paths";
-import { creatorImageUrl, ogImage } from "@/lib/og";
+import { creatorImageUrl } from "@/lib/og";
 import { displayName, stats, type Stats } from "@/lib/platforms";
 import { query, queryString, segment, type SearchParams } from "@/lib/route";
 import { origin } from "@/lib/site";
@@ -20,7 +19,7 @@ type Props = { params: Promise<{ name: string }>; searchParams: Promise<SearchPa
 
 async function read(props: Props) {
   const name = segment((await props.params).name).slice(0, 64), sp = await props.searchParams;
-  return { name, cf: (query(sp, "cf") || name).slice(0, 64), animated: "animated" in sp, sp };
+  return { name, cf: (query(sp, "cf") || name).slice(0, 64), sp };
 }
 
 const load = cache((name: string, cf: string) => stats(name, cf)); // once per request: metadata and page share it
@@ -30,10 +29,10 @@ const missing = (s: Stats) => !s.mr.found && !s.cf.found && !s.mr.error && !s.cf
 export const viewport: Viewport = { themeColor: "#1bd96a" };
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { name, cf, animated, sp } = await read(props);
+  const { name, cf, sp } = await read(props);
   const s = await load(name, cf);
   if (missing(s)) return { title: `${name} not found · CreatorStats`, openGraph: { siteName: "CreatorStats", title: `${name} · CreatorStats` }, robots: { index: false } };
-  const o = await origin(), shown = displayName(s, name), img = creatorImageUrl(o, shown, cf.toLowerCase() === name.toLowerCase() ? shown : cf, animated);
+  const o = await origin(), shown = displayName(s, name), img = creatorImageUrl(o, shown, cf.toLowerCase() === name.toLowerCase() ? shown : cf);
   const description = creatorDescription(shown, s);
   return {
     title: `${shown}: ${platformsShort(s.mr.found, s.cf.found)} downloads · CreatorStats`,
@@ -42,14 +41,14 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     openGraph: {
       siteName: "CreatorStats", type: "profile", title: `${shown} · Modrinth & CurseForge stats`, description,
       url: `${o}/u/${encodeURIComponent(name)}${queryString(sp)}`,
-      images: [{ url: img, type: animated ? "image/webp" : "image/png", width: 1200, height: 630, alt: `${shown}'s Modrinth and CurseForge download and star stats` }],
+      images: [{ url: img, type: "image/png", width: 1200, height: 630, alt: `${shown}'s Modrinth and CurseForge download and star stats` }],
     },
     twitter: { card: "summary_large_image", title: `${shown} · Modrinth & CurseForge stats`, description, images: [img] },
   };
 }
 
 export default async function Profile(props: Props) {
-  const { name, cf, animated } = await read(props);
+  const { name, cf } = await read(props);
   const s = await load(name, cf);
   // Nobody by that name: proxy.ts sends this with a 404.
   if (missing(s)) return (
@@ -59,8 +58,6 @@ export default async function Profile(props: Props) {
       <NotFoundView name={name} cf={cf} />
     </>
   );
-  // Discord fetches the page first, then the image: start rendering the animation now so it's ready.
-  if (animated) ogImage(name, cf, true, (await origin()).replace(/^\w+:\/\//, "")).catch(() => {});
   const avatar = s.mr.found ? s.mr.avatar : null, o = await origin();
   return (
     <>

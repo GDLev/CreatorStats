@@ -1,6 +1,6 @@
 // /p/mr/<slug or id>, /p/cf/<numeric id>: one project on both platforms, with downloads for its latest versions.
 // ?mr=… / ?cf=… names the same project on the other platform ("none" skips it); otherwise it is found by name.
-// ?from=…&fcf=… is the profile the page was opened from, for the back link. ?animated: animated Discord embed.
+// ?from=…&fcf=… is the profile the page was opened from, for the back link.
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata, Viewport } from "next";
@@ -9,7 +9,7 @@ import NavLink from "@/components/NavLink";
 import VersionCard from "@/components/VersionCard";
 import { HeroIcon, HeroTitle, projectHero } from "@/components/Hero";
 import { fmt } from "@/lib/format";
-import { ogProjectImage, projectImageUrl } from "@/lib/og";
+import { projectImageUrl } from "@/lib/og";
 import { LABEL, OTHER, projectPair, type Pair, type Platform } from "@/lib/platforms";
 import { query, queryString, segment, type SearchParams } from "@/lib/route";
 import { origin } from "@/lib/site";
@@ -24,7 +24,7 @@ async function read(props: Props) {
   const pl = platform as Platform, other = OTHER[pl];
   const twin = query(sp, other);
   return {
-    pl, ref: segment(ref).slice(0, 80), sp, animated: "animated" in sp,
+    pl, ref: segment(ref).slice(0, 80), sp,
     otherRef: twin != null ? twin.slice(0, 80) || "none" : undefined,
     back: query(sp, "from") ? { name: query(sp, "from").slice(0, 64), cf: (query(sp, "fcf") || "").slice(0, 64) } : null,
   };
@@ -36,10 +36,10 @@ const load = cache((pl: Platform, ref: string, otherRef: string | undefined): Pr
 export const viewport: Viewport = { themeColor: "#1bd96a" };
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { pl, ref, otherRef, animated, sp } = await read(props);
+  const { pl, ref, otherRef, sp } = await read(props);
   const pair = await load(pl, ref, otherRef), p = pair[pl];
   if (!p.found) return { title: "Project not found · CreatorStats", robots: { index: false } };
-  const main = pair.mr.found ? pair.mr : p, o = await origin(), img = projectImageUrl(o, pl, pair, animated);
+  const main = pair.mr.found ? pair.mr : p, o = await origin(), img = projectImageUrl(o, pl, pair);
   const description = projectDescription(pair, main.name);
   return {
     title: `${main.name}: ${platformsShort(pair.mr.found, pair.cf.found)} downloads · CreatorStats`,
@@ -48,14 +48,14 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     openGraph: {
       siteName: "CreatorStats", type: "website", title: `${main.name} · Modrinth & CurseForge version stats`, description,
       url: `${o}/p/${pl}/${encodeURIComponent(ref)}${queryString(sp)}`,
-      images: [{ url: img, type: animated ? "image/webp" : "image/png", width: 1200, height: 630, alt: `${main.name}: Modrinth and CurseForge downloads for the latest versions` }],
+      images: [{ url: img, type: "image/png", width: 1200, height: 630, alt: `${main.name}: Modrinth and CurseForge downloads for the latest versions` }],
     },
     twitter: { card: "summary_large_image", title: `${main.name} · Modrinth & CurseForge version stats`, description, images: [img] },
   };
 }
 
 export default async function ProjectPage(props: Props) {
-  const { pl, ref, otherRef, animated, back } = await read(props);
+  const { pl, ref, otherRef, back } = await read(props);
   const pair = await load(pl, ref, otherRef), p = pair[pl];
   // No such project: proxy.ts sends this with a 404.
   if (!p.found && !p.error) return (
@@ -70,11 +70,6 @@ export default async function ProjectPage(props: Props) {
       <p className="empty">Couldn&apos;t reach {LABEL[pl]} right now</p>
     </>
   );
-  // Discord fetches the page first, then the image: start rendering the animation now so it's ready.
-  if (animated) {
-    const o = pair[OTHER[pl]];
-    ogProjectImage(pl, p.id, o.found ? o.id : "none", true, (await origin()).replace(/^\w+:\/\//, "")).catch(() => {});
-  }
 
   const { mr, cf } = pair, main = mr.found ? mr : p;
   const found = [mr, cf].filter(x => x.found);

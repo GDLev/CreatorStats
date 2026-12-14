@@ -11,7 +11,7 @@ export const query = (sp: SearchParams, key: string) => {
   return (Array.isArray(v) ? v[0] : v) ?? null;
 };
 
-// The query string as it was typed: "?animated" stays "?animated", not "?animated=".
+// The query string as it was typed: a bare "?x" stays "?x", not "?x=".
 export function queryString(sp: SearchParams) {
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(sp)) for (const x of Array.isArray(v) ? v : [v ?? ""]) q.append(k, x);
