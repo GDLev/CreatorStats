@@ -45,17 +45,13 @@ Settings go in `.env` (read by Next.js):
 - `CF_API_KEY`: CurseForge API key from console.curseforge.com. Without it, CurseForge star counts are missing.
   Next.js reads `$` in `.env` as a variable, so write every `$` in the key as `\$`.
 - `RATE_API`, `RATE_MCP`: requests a minute per client for the API and MCP server (default 60).
-- `USERS_FILE`: where to keep the checked-users log (default `data/users.json`).
-- `VISITORS_FILE`: where to keep the daily count of unique people (default `data/visitors.json`).
-- `ADMIN_USER`, `ADMIN_PASSWORD_HASH`: the login for the owner's stats page `/admin`. Set them with
-  `sh scripts/admin-login.sh dev|prod`, which asks for the password and stores only its hash. Without them the page doesn't exist.
 
 ## Where things are
 
 - `app/`: pages and routes, one folder per URL (`u/` profiles, `p/` projects, `compare/`, `docs/`, `api/`, `mcp/`, `og/` card images, `badge/`). Styles are in `app/styles/`.
 - `components/`: the pieces pages are built from (search form, cards, buttons, badge editor).
 - `lib/`: Modrinth and CurseForge lookups (`platforms.ts`), caching, rate limits, the API and MCP answers, card images.
-- `data/`: the users log, search counter and daily visitor totals. Everything else is kept in memory.
+- Nothing is saved to disk: caches and rate limits live in memory and start empty after a restart.
 
 ## License
 

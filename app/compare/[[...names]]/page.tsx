@@ -12,10 +12,8 @@ import { fmt } from "@/lib/format";
 import { comparePath, profilePath } from "@/lib/paths";
 import { displayName, LABEL, stats, type CreatorSide, type Stats } from "@/lib/platforms";
 import { query, segment, type SearchParams } from "@/lib/route";
-import { recordUser } from "@/lib/users";
 import { compareImageUrl } from "@/lib/og";
 import { origin } from "@/lib/site";
-import { visit } from "@/lib/visitors";
 
 type Props = { params: Promise<{ names?: string[] }>; searchParams: Promise<SearchParams> };
 
@@ -91,8 +89,6 @@ export default async function Compare(props: Props) {
   if (!a || !b) return <>{head}<CompareForm a={a} cfa={cfa} /></>;
 
   const [sa, sb] = await Promise.all([load(a, cfa), load(b, cfb)]);
-  for (const [n, c, s] of [[a, cfa, sa], [b, cfb, sb]] as const) if (!missing(s)) recordUser(n, c, s, "page");
-  await visit();
   const na = displayName(sa, a), nb = displayName(sb, b);
 
   const rows: Row[] = [

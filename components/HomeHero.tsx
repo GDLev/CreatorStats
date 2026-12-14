@@ -1,7 +1,6 @@
 "use client";
 // Home page below the title: the search, the MCP block and a quiet line for developers. Typing a username
-// (and pausing) loads that creator into the MCP chat; the lookup is marked as a preview so it is not counted
-// in users.json.
+// (and pausing) loads that creator into the MCP chat.
 import { useRef, useState } from "react";
 import SearchForm from "./SearchForm";
 import McpBlock from "./McpBlock";
@@ -24,7 +23,7 @@ export default function HomeHero({ origin, example }: { origin: string; example:
       const my = (ac.current = new AbortController());
       try {
         const r = await fetch(`/api/v1/creator/${encodeURIComponent(name)}${cf && cf !== name ? `?cf=${encodeURIComponent(cf)}` : ""}`,
-          { headers: { "X-Preview": "1" }, signal: my.signal });
+          { signal: my.signal });
         const body = await r.json();
         setShown({ d: { status: r.status, body }, name: (r.ok && body.username) || name }); // as spelled on Modrinth/CurseForge
       } catch (e) {

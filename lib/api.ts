@@ -2,7 +2,6 @@
 // is kept for an hour, an answer where Modrinth or CurseForge could not be reached for a minute.
 import { shared } from "./store";
 import { stats, projectPair, type CreatorSide, type ProjectSide, type Platform, LABEL, displayName } from "./platforms";
-import { recordUser } from "./users";
 
 export const API_TTL = 60 * 60 * 1000;
 const ERROR_TTL = 60 * 1000;
@@ -71,8 +70,7 @@ const projectSide = (p: ProjectSide) => p.found ? {
 } : { found: false, ...(p.error ? { error: "unreachable" } : {}) };
 
 // -> status 200 / 404, or 502 when neither platform answered.
-// record: false for the home-page preview, so half-typed names stay out of users.json.
-export async function creator(username: unknown, cfName: unknown, { record = true } = {}): Promise<Answer> {
+export async function creator(username: unknown, cfName: unknown): Promise<Answer> {
   const name = String(username || "").trim().slice(0, NAME_MAX);
   const cf = String(cfName || "").trim().slice(0, NAME_MAX) || name;
   if (!name) return { status: 400, body: { error: "username is required" } };
@@ -92,7 +90,6 @@ export async function creator(username: unknown, cfName: unknown, { record = tru
       },
     };
   });
-  if (r.v.s && record) recordUser(name, cf, r.v.s, "page");
   return withCache(r);
 }
 
@@ -129,6 +126,6 @@ export async function project(platform: unknown, id: unknown, twin: unknown): Pr
 export function peekCreator(username: string): Answer | null {
   const name = username.toLowerCase(), r = peek(`c:${name}:${name}`);
   if (r) return withCache(r);
-  creator(username, "", { record: false }).catch(() => {});
+  creator(username, "").catch(() => {});
   return null;
 }

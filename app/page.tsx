@@ -3,7 +3,6 @@ import HomeHero from "@/components/HomeHero";
 import { peekCreator } from "@/lib/api";
 import { EXAMPLE_USER, FALLBACK } from "@/lib/example";
 import { origin } from "@/lib/site";
-import { visit } from "@/lib/visitors";
 import { HOME } from "@/lib/seo";
 import { homeImageUrl } from "@/lib/og";
 
@@ -22,7 +21,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = { themeColor: "#1bd96a" };
 
 export default async function Home() {
-  await visit();
   const ex = peekCreator(EXAMPLE_USER); // the cached answer, or the fallback numbers while it loads
   return (
     <>

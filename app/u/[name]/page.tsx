@@ -14,8 +14,6 @@ import { creatorImageUrl, ogImage } from "@/lib/og";
 import { displayName, stats, type Stats } from "@/lib/platforms";
 import { query, queryString, segment, type SearchParams } from "@/lib/route";
 import { origin } from "@/lib/site";
-import { recordUser } from "@/lib/users";
-import { visit } from "@/lib/visitors";
 import { creatorDescription, platformsShort } from "@/lib/seo";
 
 type Props = { params: Promise<{ name: string }>; searchParams: Promise<SearchParams> };
@@ -53,8 +51,6 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function Profile(props: Props) {
   const { name, cf, animated } = await read(props);
   const s = await load(name, cf);
-  recordUser(name, cf, s, "page");
-  await visit();
   // Nobody by that name: proxy.ts sends this with a 404.
   if (missing(s)) return (
     <>

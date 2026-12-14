@@ -20,8 +20,7 @@ export async function GET(req: Request, { params }: Ctx) {
     },
     cache_seconds: API_TTL / 1000,
   }, { rl, headers: { "Cache-Control": "public, max-age=86400" } });
-  // The home-page preview sends X-Preview, so half-typed names stay out of users.json.
-  if (seg[0] === "creator" && seg.length === 2) return reply(await creator(seg[1], q.get("cf"), { record: req.headers.get("x-preview") !== "1" }), rl);
+  if (seg[0] === "creator" && seg.length === 2) return reply(await creator(seg[1], q.get("cf")), rl);
   if (seg[0] === "project" && seg.length === 3) return reply(await project(seg[1], seg[2], q.get("twin")), rl);
   return json(404, { error: "Unknown endpoint. See /docs/api." }, { rl });
 }

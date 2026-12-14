@@ -14,7 +14,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ file: st
   if (!m) return new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain" } });
   const q = new URL(req.url).searchParams, o = badgeOptions(q), side = SIDE[(q.get("platform") || "").toLowerCase()];
   const label = o.label || o.metric;
-  const r = await creator(segment(m[1]), q.get("cf"), { record: false });
+  const r = await creator(segment(m[1]), q.get("cf"));
   if (r.status !== 200) {
     const value = r.status === 404 ? "not found" : "unavailable";
     return svgResponse(badge(label, value, BADGE_COLORS.grey, o.style), r.status === 404 ? 600 : 60);
