@@ -1,7 +1,6 @@
 import { ViewTransition, type ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import Background from "@/components/Background";
-import { GitHubIcon } from "@/components/icons";
 import "./styles/base.css";
 import "./styles/stats.css";
 import "./styles/home.css";
@@ -29,7 +28,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <footer>
               made with <span className="heart" aria-label="love">❤️</span> by{" "}
               <a href="https://gdlev.dev" target="_blank" rel="noopener">GDLev</a>
-              <a className="repo" href="https://github.com/GDLev/CreatorStats" target="_blank" rel="noopener"><GitHubIcon />Source code</a>
             </footer>
           </div>
         </ViewTransition>

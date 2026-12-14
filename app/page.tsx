@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import HomeHero from "@/components/HomeHero";
+import { GitHubIcon } from "@/components/icons";
 import { peekCreator } from "@/lib/api";
 import { EXAMPLE_USER, FALLBACK } from "@/lib/example";
 import { origin } from "@/lib/site";
@@ -24,6 +25,7 @@ export default async function Home() {
   const ex = peekCreator(EXAMPLE_USER); // the cached answer, or the fallback numbers while it loads
   return (
     <>
+      <a className="repo" href="https://github.com/GDLev/CreatorStats" target="_blank" rel="noopener"><GitHubIcon />Source code</a>
       <h1>CreatorStats</h1>
       <p className="sub">Enter a username to see Modrinth and CurseForge downloads and top projects</p>
       <HomeHero origin={await origin()} example={ex ? { status: ex.status, body: { total_downloads: ex.body.total_downloads } } : FALLBACK} />
