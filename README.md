@@ -56,3 +56,9 @@ Settings go in `.env` (read by Next.js):
 - `components/`: the pieces pages are built from (search form, cards, buttons, badge editor).
 - `lib/`: Modrinth and CurseForge lookups (`platforms.ts`), caching, rate limits, the API and MCP answers, card images.
 - `data/`: the users log, search counter and daily visitor totals. Everything else is kept in memory.
+
+## License
+
+CreatorStats is licensed under the [GNU AGPL-3.0](LICENSE), with one additional term under section 7(b)
+(see [NOTICE](NOTICE)): every copy that is run as a website must keep a visible "made with ❤️ by GDLev"
+attribution with a link to [gdlev.dev](https://gdlev.dev).
