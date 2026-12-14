@@ -6,7 +6,7 @@
 
 **Modrinth + CurseForge downloads for any Minecraft creator, in one place.**
 
-[![Website](https://img.shields.io/badge/website-creatorstats.gdlev.dev-1bd96a?style=flat-square)](https://creatorstats.gdlev.dev)
+[![Website](https://img.shields.io/badge/website-creatorstats.gdlev.dev-14ab53?style=flat-square)](https://creatorstats.gdlev.dev)
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 
