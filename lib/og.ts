@@ -43,7 +43,7 @@ export const ogProjectImage = (platform: Platform, ref: string, otherRef: string
 // Image URLs for the page metadata. The v= part changes every cache window so Discord fetches fresh numbers;
 // CARD_REV is bumped when the card's drawing changes, so Discord drops images it saved from older code.
 // (Each card is cached per host too: the host is printed on it.)
-const CARD_REV = 4;
+const CARD_REV = 5;
 const version = () => `${Math.floor(Date.now() / CACHE_MS)}.${CARD_REV}`;
 
 export function creatorImageUrl(origin: string, name: string, cf: string) {
